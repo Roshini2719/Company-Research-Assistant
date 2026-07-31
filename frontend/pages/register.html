@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InsightIQ | Create Account</title>
+
+    <link rel="stylesheet" href="../css/login.css">
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+</head>
+
+<body>
+
+    <div class="background">
+        <span></span>
+        <span></span>
+        <span></span>
+    </div>
+
+    <div class="container">
+
+        <div class="left-panel">
+
+            <div class="brand">
+
+                <div class="logo">
+                    <i class="fa-solid fa-brain"></i>
+                </div>
+
+                <h1>InsightIQ</h1>
+
+                <p class="tagline">
+                    AI-Powered Company Research Assistant
+                </p>
+
+            </div>
+
+            <h2>
+                Create your<br>
+                account workspace.
+            </h2>
+
+            <p class="description">
+                Set up your team workspace to start generating account plans,
+                competitor landscapes, and SWOT analyses with the InsightIQ
+                research agent.
+            </p>
+
+            <div class="stats">
+
+                <div class="stat">
+                    <h3>100+</h3>
+                    <span>Companies</span>
+                </div>
+
+                <div class="stat">
+                    <h3>50+</h3>
+                    <span>Reports</span>
+                </div>
+
+                <div class="stat">
+                    <h3>24/7</h3>
+                    <span>AI Support</span>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="right-panel">
+
+            <div class="login-card">
+
+                <div class="login-header">
+
+                    <h2>Create Account ✨</h2>
+
+                    <p>
+                        Register to start building your AI account plans.
+                    </p>
+
+                </div>
+
+                <div id="formError" class="form-error" style="display:none;"></div>
+
+                <form id="registerForm">
+
+                    <div class="input-group">
+
+                        <label>Full Name</label>
+
+                        <div class="input-field">
+
+                            <i class="fa-solid fa-user"></i>
+
+                            <input
+                                type="text"
+                                id="fullName"
+                                placeholder="Enter your full name"
+                                required>
+
+                        </div>
+
+                    </div>
+
+                    <div class="input-group">
+
+                        <label>Work Email</label>
+
+                        <div class="input-field">
+
+                            <i class="fa-solid fa-envelope"></i>
+
+                            <input
+                                type="email"
+                                id="email"
+                                placeholder="Enter your work email"
+                                required>
+
+                        </div>
+
+                    </div>
+
+                    <div class="input-group">
+
+                        <label>Workspace Name</label>
+
+                        <div class="input-field">
+
+                            <i class="fa-solid fa-building"></i>
+
+                            <input
+                                type="text"
+                                id="workspaceName"
+                                placeholder="e.g. Acme Corp Sales Team"
+                                required>
+
+                        </div>
+
+                    </div>
+
+                    <div class="input-group">
+
+                        <label>Role</label>
+
+                        <div class="input-field">
+
+                            <i class="fa-solid fa-user-tag"></i>
+
+                            <select id="role" class="select-input">
+
+                                <option value="rep">Sales Rep</option>
+                                <option value="manager">Sales Manager</option>
+                                <option value="admin">Administrator</option>
+
+                            </select>
+
+                        </div>
+
+                    </div>
+
+                    <div class="input-group">
+
+                        <label>Password</label>
+
+                        <div class="input-field">
+
+                            <i class="fa-solid fa-lock"></i>
+
+                            <input
+                                type="password"
+                                id="password"
+                                placeholder="At least 6 characters"
+                                required>
+
+                            <i class="fa-solid fa-eye toggle-password"
+                                id="togglePassword"></i>
+
+                        </div>
+
+                    </div>
+
+                    <button type="submit" class="login-btn">
+                        Create Account
+                    </button>
+
+                </form>
+
+                <div class="register">
+
+                    Already have an account?
+
+                    <a href="login.html">
+
+                        Sign In
+
+                    </a>
+
+                </div>
+
+                <div class="footer">
+
+                    <i class="fa-solid fa-shield-halved"></i>
+
+                    Secure Login • Enterprise Ready • AI Powered
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <script src="../js/api.js"></script>
+    <script src="../js/register.js"></script>
+
+</body>
+
+</html>

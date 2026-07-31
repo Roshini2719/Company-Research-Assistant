@@ -1,239 +1,260 @@
-// ================================
-// InsightIQ Login JavaScript
-// ================================
-
-
-// Get HTML elements
+// ======================================
+// InsightIQ Premium Login JavaScript
+// ======================================
 
 const loginForm = document.getElementById("loginForm");
-
 const emailInput = document.getElementById("email");
-
 const passwordInput = document.getElementById("password");
-
 const togglePassword = document.getElementById("togglePassword");
-
 const loginButton = document.querySelector(".login-btn");
+const rememberCheckbox = document.querySelector(".remember input");
+const formError = document.getElementById("formError");
 
+// ==============================
+// Show Toast Notification
+// ==============================
 
-// ================================
-// Show / Hide Password
-// ================================
+function showToast(message, success = false) {
 
-togglePassword.addEventListener("click", function () {
+    const toast = document.createElement("div");
+
+    toast.className = "toast";
+
+    toast.innerHTML = success
+        ? `<i class="fa-solid fa-circle-check"></i> ${message}`
+        : `<i class="fa-solid fa-circle-exclamation"></i> ${message}`;
+
+    document.body.appendChild(toast);
+
+    setTimeout(() => {
+
+        toast.classList.add("show");
+
+    }, 100);
+
+    setTimeout(() => {
+
+        toast.classList.remove("show");
+
+        setTimeout(() => toast.remove(), 500);
+
+    }, 3000);
+
+}
+
+// ==============================
+// Password Show Hide
+// ==============================
+
+togglePassword.addEventListener("click", () => {
 
     if (passwordInput.type === "password") {
 
         passwordInput.type = "text";
 
-        togglePassword.classList.remove("fa-eye");
+        togglePassword.classList.replace("fa-eye", "fa-eye-slash");
 
-        togglePassword.classList.add("fa-eye-slash");
-
-    } 
-    else {
+    } else {
 
         passwordInput.type = "password";
 
-        togglePassword.classList.remove("fa-eye-slash");
-
-        togglePassword.classList.add("fa-eye");
+        togglePassword.classList.replace("fa-eye-slash", "fa-eye");
 
     }
 
 });
 
+// ==============================
+// Remember Email
+// ==============================
 
-// ================================
-// Load Saved Email
-// ================================
-
-window.onload = function () {
+window.onload = () => {
 
     const savedEmail = localStorage.getItem("rememberEmail");
 
-
-    if(savedEmail){
+    if (savedEmail) {
 
         emailInput.value = savedEmail;
+
+        rememberCheckbox.checked = true;
 
     }
 
 };
 
+// ==============================
+// Live Email Validation
+// ==============================
 
-// ================================
-// Login Validation
-// ================================
+emailInput.addEventListener("keyup", () => {
 
+    const pattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-loginForm.addEventListener("submit", function(event){
+    if (emailInput.value === "") {
 
-    event.preventDefault();
+        emailInput.style.borderColor = "";
 
+        return;
+
+    }
+
+    if (pattern.test(emailInput.value)) {
+
+        emailInput.style.borderColor = "#00F5FF";
+
+    } else {
+
+        emailInput.style.borderColor = "#ff4d6d";
+
+    }
+
+});
+
+// ==============================
+// Password Strength
+// ==============================
+
+passwordInput.addEventListener("keyup", () => {
+
+    const value = passwordInput.value;
+
+    if (value.length >= 8) {
+
+        passwordInput.style.borderColor = "#00F5FF";
+
+    } else {
+
+        passwordInput.style.borderColor = "#ff4d6d";
+
+    }
+
+});
+
+// ==============================
+// Login Submit
+// ==============================
+
+loginForm.addEventListener("submit", function (e) {
+
+    e.preventDefault();
+
+    formError.style.display = "none";
 
     const email = emailInput.value.trim();
 
     const password = passwordInput.value.trim();
 
+    if (!email || !password) {
 
-    // Empty validation
-
-    if(email === ""){
-
-        alert("Please enter your email address.");
-
-        emailInput.focus();
+        showToast("Please fill all fields.");
 
         return;
 
     }
-
-
-    if(password === ""){
-
-        alert("Please enter your password.");
-
-        passwordInput.focus();
-
-        return;
-
-    }
-
-
-
-    // Email format validation
 
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+    if (!emailPattern.test(email)) {
 
-    if(!emailPattern.test(email)){
-
-        alert("Please enter a valid email address.");
-
-        emailInput.focus();
+        showToast("Invalid email address.");
 
         return;
 
     }
 
+    if (password.length < 6) {
 
-
-    // Password length validation
-
-    if(password.length < 6){
-
-        alert("Password must contain at least 6 characters.");
-
-        passwordInput.focus();
+        showToast("Password must be at least 6 characters.");
 
         return;
 
     }
 
+    if (rememberCheckbox.checked) {
 
+        localStorage.setItem("rememberEmail", email);
 
-    // ================================
-    // Remember Me
-    // ================================
+    } else {
 
-
-    const rememberCheckbox = document.querySelector(
-        ".remember input"
-    );
-
-
-    if(rememberCheckbox.checked){
-
-        localStorage.setItem(
-            "rememberEmail",
-            email
-        );
+        localStorage.removeItem("rememberEmail");
 
     }
-    else{
-
-        localStorage.removeItem(
-            "rememberEmail"
-        );
-
-    }
-
-
-
-    // ================================
-    // Login Loading Effect
-    // ================================
-
-
-    loginButton.innerHTML = 
-    `
-    <i class="fa-solid fa-spinner fa-spin"></i>
-    Logging In...
-    `;
-
 
     loginButton.disabled = true;
 
+    const messages = [
 
+        "Analyzing credentials...",
+        "Connecting to AI Workspace...",
+        "Loading Company Intelligence...",
+        "Preparing Dashboard..."
 
-    // ================================
-    // Temporary Authentication
-    // Replace this with API call later
-    // ================================
+    ];
 
+    let index = 0;
 
-    setTimeout(function(){
+    loginButton.innerHTML =
+        `<i class="fa-solid fa-spinner fa-spin"></i> ${messages[index]}`;
 
+    const loading = setInterval(() => {
 
-        // Demo login success
+        index++;
 
-        localStorage.setItem(
-            "isLoggedIn",
-            "true"
-        );
+        if (index < messages.length) {
 
+            loginButton.innerHTML =
+                `<i class="fa-solid fa-spinner fa-spin"></i> ${messages[index]}`;
 
-        localStorage.setItem(
-            "userEmail",
-            email
-        );
+        }
 
+    }, 700);
 
-        alert(
-            "Login successful! Welcome to InsightIQ."
-        );
+    setTimeout(() => {
 
+        clearInterval(loading);
 
-        // Redirect
+        localStorage.setItem("isLoggedIn", "true");
 
-        window.location.href =
-        "dashboard.html";
+        localStorage.setItem("userEmail", email);
 
+        showToast("Welcome to InsightIQ!", true);
 
+        loginButton.innerHTML =
+            `<i class="fa-solid fa-check"></i> Success`;
 
-    },1500);
+        loginButton.style.background =
+            "linear-gradient(90deg,#00F5FF,#00FF99)";
 
+        setTimeout(() => {
 
+            window.location.href = "dashboard.html";
+
+        }, 1200);
+
+    }, 2800);
 
 });
 
+// ==============================
+// Google Login
+// ==============================
 
-// ================================
-// Google Login Button
-// ================================
+document.querySelector(".google-btn").addEventListener("click", () => {
 
+    showToast("Google Login will be available soon.");
 
-const googleButton =
-document.querySelector(".google-btn");
+});
 
+// ==============================
+// Enter Key Support
+// ==============================
 
-googleButton.addEventListener("click",function(){
+document.addEventListener("keydown", function (e) {
 
+    if (e.key === "Enter") {
 
-    alert(
-        "Google authentication will be integrated soon."
-    );
+        loginForm.requestSubmit();
 
+    }
 
 });

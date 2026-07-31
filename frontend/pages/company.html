@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Account Plan | InsightIQ</title>
+
+    <link rel="stylesheet" href="../css/app.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+</head>
+
+<body>
+
+    <nav class="topnav">
+        <div class="nav-brand">
+            <i class="fa-solid fa-brain"></i>
+            <div>InsightIQ<small>Company Research Assistant</small></div>
+        </div>
+        <div class="nav-links">
+            <a href="dashboard.html">Dashboard</a>
+            <a href="chat.html">Research Assistant</a>
+            <a href="history.html">History</a>
+        </div>
+        <div class="nav-user">
+            <span class="workspace-chip"><i class="fa-solid fa-building"></i> <span id="wsName">...</span></span>
+            <div class="user-chip">
+                <span class="avatar" id="userAvatar">R</span>
+                <span id="userName">...</span>
+                <span class="role-badge" id="roleBadge"></span>
+            </div>
+            <button class="icon-btn" onclick="logout()" title="Sign out"><i class="fa-solid fa-right-from-bracket"></i></button>
+        </div>
+    </nav>
+
+    <div class="container-app">
+
+        <div id="planHero"></div>
+
+        <div class="alert-banner" id="clarifyBanner" style="display:none;">
+            <i class="fa-solid fa-circle-exclamation"></i>
+            <div><strong>Pending source conflicts:</strong> <span id="clarifyBannerText"></span></div>
+        </div>
+
+        <div class="card" style="margin-bottom:16px;">
+            <div class="card-title">
+                <span><i class="fa-solid fa-comment-dots" style="color:var(--blue-2); margin-right:7px;"></i>Edit sections via chat</span>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <input type="text" id="editInput" placeholder='e.g. Update market analysis: focus on European expansion'
+                    style="flex:1; background:var(--bg-2); border:1px solid var(--border); border-radius:12px; padding:12px 16px; color:var(--text); font-family:inherit; font-size:14px; outline:none;">
+                <button class="btn" onclick="sendEdit()"><i class="fa-solid fa-paper-plane"></i> Apply via chat</button>
+            </div>
+            <p class="muted" style="font-size:12px; margin-top:8px;">
+                Try: "Update market analysis: …", "Change the swot to: …", or "Update competitor landscape: …"
+            </p>
+        </div>
+
+        <div id="sectionList"></div>
+
+        <div class="toast-wrap" id="toastWrap"></div>
+    </div>
+
+    <script src="../js/api.js"></script>
+    <script src="../js/company.js"></script>
+</body>
+
+</html>

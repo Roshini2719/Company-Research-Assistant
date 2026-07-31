@@ -1,85 +1,145 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>InsightIQ | Login</title>
+    <title>InsightIQ | AI Company Research Assistant</title>
 
     <!-- CSS -->
     <link rel="stylesheet" href="../css/login.css">
 
     <!-- Google Font -->
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
 
-    <!-- Font Awesome Icons -->
+    <!-- Font Awesome -->
     <link rel="stylesheet"
         href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
 </head>
 
 <body>
 
+    <!-- Animated Background -->
+    <div class="background">
+        <span></span>
+        <span></span>
+        <span></span>
+        <span></span>
+    </div>
+
     <div class="container">
 
-        <!-- Left Section -->
+        <!-- LEFT PANEL -->
+
         <div class="left-panel">
 
-            <div class="logo">
-                <i class="fa-solid fa-chart-line"></i>
+            <div class="brand">
+
+                <div class="logo">
+                    <i class="fa-solid fa-brain"></i>
+                </div>
+
                 <h1>InsightIQ</h1>
+
+                <p class="tagline">
+                    AI-Powered Company Research Assistant
+                </p>
+
             </div>
 
-            <h2>AI Company Research Assistant</h2>
+            <h2>
+                Research Smarter.<br>
+                Sell Faster.
+            </h2>
 
-            <p>
-                Generate AI-powered company research,
-                account plans, SWOT analysis, sales strategies,
-                meeting briefs, dashboards and presentations
-                in just a few seconds.
+            <p class="description">
+                Transform company research into actionable account plans with AI.
+                Analyze competitors, generate SWOT reports, discover market
+                opportunities, and prepare executive-ready insights in minutes.
             </p>
 
             <div class="features">
 
-                <div class="feature">
-                    <i class="fa-solid fa-magnifying-glass-chart"></i>
-                    <span>Deep Company Research</span>
+                <div class="feature-card">
+                    <i class="fa-solid fa-building"></i>
+                    <div>
+                        <h4>Company Research</h4>
+                        <p>Instant business intelligence</p>
+                    </div>
                 </div>
 
-                <div class="feature">
-                    <i class="fa-solid fa-chart-pie"></i>
-                    <span>Interactive Dashboards</span>
+                <div class="feature-card">
+                    <i class="fa-solid fa-chart-line"></i>
+                    <div>
+                        <h4>Market Analysis</h4>
+                        <p>Industry trends & opportunities</p>
+                    </div>
                 </div>
 
-                <div class="feature">
-                    <i class="fa-solid fa-file-powerpoint"></i>
-                    <span>Presentation Generator</span>
+                <div class="feature-card">
+                    <i class="fa-solid fa-users"></i>
+                    <div>
+                        <h4>Competitor Insights</h4>
+                        <p>Compare businesses effortlessly</p>
+                    </div>
                 </div>
 
-                <div class="feature">
-                    <i class="fa-solid fa-brain"></i>
-                    <span>AI Memory & Insights</span>
+                <div class="feature-card">
+                    <i class="fa-solid fa-file-lines"></i>
+                    <div>
+                        <h4>Account Plans</h4>
+                        <p>AI-generated business strategies</p>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="stats">
+
+                <div class="stat">
+                    <h3>100+</h3>
+                    <span>Companies</span>
+                </div>
+
+                <div class="stat">
+                    <h3>50+</h3>
+                    <span>Reports</span>
+                </div>
+
+                <div class="stat">
+                    <h3>24/7</h3>
+                    <span>AI Support</span>
                 </div>
 
             </div>
 
         </div>
 
+        <!-- RIGHT PANEL -->
 
-        <!-- Right Section -->
         <div class="right-panel">
 
             <div class="login-card">
 
-                <h2>Welcome Back 👋</h2>
+                <div class="login-header">
 
-                <p class="subtitle">
-                    Login to continue your research.
-                </p>
+                    <h2>Welcome Back 👋</h2>
+
+                    <p>
+                        Sign in to continue exploring company insights with
+                        InsightIQ.
+                    </p>
+
+                </div>
+
+                <div id="formError" class="form-error" style="display:none;"></div>
 
                 <form id="loginForm">
 
                     <!-- Email -->
 
-                    <div class="input-box">
+                    <div class="input-group">
 
                         <label>Email Address</label>
 
@@ -99,7 +159,7 @@
 
                     <!-- Password -->
 
-                    <div class="input-box">
+                    <div class="input-group">
 
                         <label>Password</label>
 
@@ -120,7 +180,7 @@
 
                     </div>
 
-                    <!-- Remember -->
+                    <!-- Options -->
 
                     <div class="options">
 
@@ -136,34 +196,53 @@
 
                     </div>
 
-                    <!-- Button -->
+                    <!-- Login -->
 
-                    <button type="submit" class="login-btn">
+                    <button
+                        type="submit"
+                        class="login-btn">
+
                         Login
+
                     </button>
 
                 </form>
 
                 <div class="divider">
+
                     <span>OR</span>
+
                 </div>
 
                 <button class="google-btn">
 
-                    <img src="https://cdn-icons-png.flaticon.com/512/2991/2991148.png"
-                        width="20">
+                    <img
+                        src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"
+                        alt="Google">
 
                     Continue with Google
 
                 </button>
 
-                <p class="register">
+                <div class="register">
 
                     Don't have an account?
 
-                    <a href="register.html">Register Now</a>
+                    <a href="register.html">
 
-                </p>
+                        Create Account
+
+                    </a>
+
+                </div>
+
+                <div class="footer">
+
+                    <i class="fa-solid fa-shield-halved"></i>
+
+                    Secure Login • Enterprise Ready • AI Powered
+
+                </div>
 
             </div>
 
@@ -171,8 +250,9 @@
 
     </div>
 
-    <!-- JavaScript -->
+    <script src="../js/api.js"></script>
     <script src="../js/login.js"></script>
 
 </body>
+
 </html>

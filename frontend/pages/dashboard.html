@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | InsightIQ</title>
+
+    <link rel="stylesheet" href="../css/app.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+</head>
+
+<body>
+
+    <nav class="topnav">
+        <div class="nav-brand">
+            <i class="fa-solid fa-brain"></i>
+            <div>InsightIQ<small>Company Research Assistant</small></div>
+        </div>
+        <div class="nav-links">
+            <a href="dashboard.html" class="active">Dashboard</a>
+            <a href="chat.html">Research Assistant</a>
+            <a href="history.html">History</a>
+        </div>
+        <div class="nav-user">
+            <span class="workspace-chip"><i class="fa-solid fa-building"></i> <span id="wsName">...</span></span>
+            <div class="user-chip">
+                <span class="avatar" id="userAvatar">R</span>
+                <span id="userName">...</span>
+                <span class="role-badge" id="roleBadge"></span>
+            </div>
+            <button class="icon-btn" onclick="logout()" title="Sign out"><i class="fa-solid fa-right-from-bracket"></i></button>
+        </div>
+    </nav>
+
+    <div class="container-app">
+
+        <div class="page-title">
+            <h1>Welcome Back <span id="greetName">👋</span></h1>
+            <p>Real-time synthesis of your account plans across market analysis, competitor landscape, and SWOT.</p>
+        </div>
+
+        <div class="alert-banner" id="clarifyBanner" style="display:none;">
+            <i class="fa-solid fa-circle-exclamation"></i>
+            <div>
+                <strong>Pending clarification:</strong> <span id="clarifyBannerText"></span>
+                <button class="btn small" style="margin-left:10px;" onclick="openPendingClarification()">Review</button>
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fa-solid fa-file-lines"></i></div>
+                <div><h3 id="statPlans">0</h3><span>Total Account Plans</span></div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon green"><i class="fa-solid fa-check-double"></i></div>
+                <div><h3 id="statFinalized">0</h3><span>Finalized</span></div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon amber"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                <div><h3 id="statClarify">0</h3><span>Pending Clarifications</span></div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon slate"><i class="fa-solid fa-comments"></i></div>
+                <div><h3 id="statDraft">0</h3><span>In Draft</span></div>
+            </div>
+        </div>
+
+        <div class="card" style="margin-bottom:20px;">
+            <div class="card-title"><span>Start a new research session</span></div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <input type="text" id="quickResearch" placeholder="e.g. Generate an account plan for Snowflake"
+                    style="flex:1; background:var(--bg-2); border:1px solid var(--border); border-radius:12px; padding:12px 16px; color:var(--text); font-family:inherit; font-size:14px; outline:none;">
+                <button class="btn" onclick="quickResearch()"><i class="fa-solid fa-robot"></i> Research</button>
+            </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns: 360px 1fr; gap:20px;" class="dash-grid">
+            <div>
+                <div class="card">
+                    <div class="card-title">
+                        <span><i class="fa-solid fa-folder-open" style="color:var(--blue-2); margin-right:7px;"></i>Recent Plans</span>
+                        <a href="history.html" class="muted" style="font-size:12.5px;">View all →</a>
+                    </div>
+                    <div class="plans-list" id="recentPlans"><div class="empty">Loading plans…</div></div>
+                </div>
+            </div>
+
+            <div>
+                <div class="card">
+                    <div class="card-title">
+                        <span><i class="fa-solid fa-chart-pie" style="color:var(--blue-2); margin-right:7px;"></i>Live Synthesis</span>
+                        <select id="synthPlanSelect" class="synth-select"></select>
+                    </div>
+
+                    <div class="synth-grid" id="synthGrid">
+                        <div class="empty" style="grid-column:1/-1;">Select a plan to view its synthesized sections.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="modal-backdrop" id="clarifyModal">
+        <div class="modal">
+            <div class="modal-icon"><i class="fa-solid fa-circle-exclamation"></i></div>
+            <h2>Conflicting Information</h2>
+            <p id="clarifyModalText">...</p>
+            <div class="option-cards" id="clarifyModalOptions"></div>
+            <button class="btn ghost" onclick="closeClarifyModal()">Close</button>
+        </div>
+    </div>
+
+    <div class="toast-wrap" id="toastWrap"></div>
+
+    <script src="../js/api.js"></script>
+    <script src="../js/dashboard.js"></script>
+</body>
+
+</html>
