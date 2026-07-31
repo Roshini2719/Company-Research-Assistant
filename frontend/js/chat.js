@@ -27,11 +27,13 @@ function initNav() {
 
 // ---------- Messages ----------
 function addMessage(role, html) {
-    const avatar = role === "user" ? "🧑‍💼" : "🤖";
+    const avatarContent = role === "user" 
+        ? `<i class="fa-solid fa-user-tie"></i>` 
+        : `<i class="fa-solid fa-robot"></i>`;
     const el = document.createElement("div");
     el.className = "msg " + role;
     el.innerHTML = `
-        <div class="msg-avatar">${avatar}</div>
+        <div class="msg-avatar">${avatarContent}</div>
         <div class="bubble">${html}</div>`;
     messagesEl.appendChild(el);
     messagesEl.scrollTop = messagesEl.scrollHeight;
@@ -43,7 +45,7 @@ function addTyping() {
     el.className = "msg ai";
     el.id = "typing";
     el.innerHTML = `
-        <div class="msg-avatar">🤖</div>
+        <div class="msg-avatar"><i class="fa-solid fa-robot"></i></div>
         <div class="bubble"><div class="typing-dots"><span></span><span></span><span></span></div></div>`;
     messagesEl.appendChild(el);
     messagesEl.scrollTop = messagesEl.scrollHeight;
@@ -212,7 +214,7 @@ function renderRail(data) {
         </div>` : ""}
 
         <div class="rail-sections">
-            ${ov ? `<div class="synth-panel">
+            ${ov ? `<div class="synth-panel" style="animation-delay: 0.05s">
                 <h3><i class="fa-solid fa-building"></i> Overview</h3>
                 <div class="kv"><span>Revenue</span><span>${esc(ov.content.revenue || "-")}</span></div>
                 <div class="kv"><span>Employees</span><span>${esc(ov.content.employees || "-")}</span></div>
@@ -220,13 +222,13 @@ function renderRail(data) {
                 <div class="kv"><span>HQ</span><span>${esc(ov.content.headquarters || "-")}</span></div>
             </div>` : ""}
 
-            ${ma ? `<div class="synth-panel">
+            ${ma ? `<div class="synth-panel" style="animation-delay: 0.1s">
                 <h3><i class="fa-solid fa-chart-line"></i> Market Analysis</h3>
                 <p>${esc(ma.content.tam || "")}</p>
                 <ul>${(ma.content.trends || []).slice(0, 3).map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
             </div>` : ""}
 
-            ${cl ? `<div class="synth-panel">
+            ${cl ? `<div class="synth-panel" style="animation-delay: 0.15s">
                 <h3><i class="fa-solid fa-users"></i> Competitor Landscape</h3>
                 ${(cl.content.competitors || []).slice(0, 2).map((comp) => `
                     <div class="competitor-item">
@@ -235,7 +237,7 @@ function renderRail(data) {
                     </div>`).join("") || '<p class="muted">No data</p>'}
             </div>` : ""}
 
-            ${sw ? `<div class="synth-panel">
+            ${sw ? `<div class="synth-panel" style="animation-delay: 0.2s">
                 <h3><i class="fa-solid fa-table-cells"></i> SWOT</h3>
                 <div class="swot-grid">
                     <div class="swot-cell s"><h5>S</h5>${(sw.content.strengths || []).slice(0, 2).map((i) => `<li>${esc(i)}</li>`).join("")}</div>
@@ -245,7 +247,7 @@ function renderRail(data) {
                 </div>
             </div>` : ""}
 
-            <a class="btn small ghost" href="company.html?id=${plan.id}"><i class="fa-solid fa-arrow-right"></i> Open full plan & export</a>
+            <a class="btn small ghost" href="company.html?id=${plan.id}" style="animation-delay: 0.25s"><i class="fa-solid fa-arrow-right"></i> Open full plan & export</a>
         </div>`;
 }
 

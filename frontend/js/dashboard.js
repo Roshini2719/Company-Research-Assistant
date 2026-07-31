@@ -75,11 +75,11 @@ function renderSynth() {
         .map((k) => d.sections.find((s) => s.section_key === k))
         .filter(Boolean);
 
-    const html = sections.map((s) => `
-        <div class="synth-panel">
+    const html = sections.map((s, idx) => `
+        <div class="synth-panel" style="animation-delay: ${idx * 0.05}s">
             <h3><i class="fa-solid fa-${iconFor(s.section_key)}"></i> ${esc(s.title)}</h3>
             ${(renderers[s.section_key] || (() => ""))(s)}
-            ${s.updated_at ? `<p class="muted" style="font-size:11px; margin-top:10px;">Updated ${timeAgo(s.updated_at)}</p>` : ""}
+            ${s.updated_at ? `<p class="muted" style="font-size:11.5px; margin-top:12px;">Updated ${timeAgo(s.updated_at)}</p>` : ""}
         </div>`).join("");
 
     const title = state.plans.find((p) => p.id === state.selectedPlanId);
@@ -119,8 +119,8 @@ function renderPlans() {
         </div>`;
         return;
     }
-    list.innerHTML = plans.slice(0, 6).map((p) => `
-        <div class="plan-row" onclick="location.href='company.html?id=${p.id}'">
+    list.innerHTML = plans.slice(0, 6).map((p, idx) => `
+        <div class="plan-row" onclick="location.href='company.html?id=${p.id}'" style="animation-delay: ${idx * 0.05}s">
             <div class="company-logo">${esc(p.company_name.slice(0, 1).toUpperCase())}</div>
             <div class="plan-meta">
                 <h4>${esc(p.company_name)}</h4>

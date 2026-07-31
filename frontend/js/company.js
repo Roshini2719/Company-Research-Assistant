@@ -124,7 +124,7 @@ function renderSections() {
         ).join("");
 
         return `
-        <div class="section-editor">
+        <div class="section-editor" style="animation-delay: ${idx * 0.05}s">
             <div class="section-head" onclick="toggleSection(${idx})">
                 <i class="fa-solid fa-${ICONS[s.section_key] || "file"}"></i>
                 <h3 style="font-size:15px;">${esc(s.title)}</h3>

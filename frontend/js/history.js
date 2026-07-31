@@ -56,8 +56,8 @@ function render() {
         return;
     }
 
-    list.innerHTML = filtered.map((p) => `
-        <div class="plan-row" onclick="location.href='company.html?id=${p.id}'">
+    list.innerHTML = filtered.map((p, idx) => `
+        <div class="plan-row" onclick="location.href='company.html?id=${p.id}'" style="animation-delay: ${idx * 0.04}s">
             <div class="company-logo">${esc(p.company_name.slice(0, 1).toUpperCase())}</div>
             <div class="plan-meta">
                 <h4>${esc(p.company_name)}</h4>
