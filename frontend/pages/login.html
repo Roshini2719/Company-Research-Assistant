@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InsightIQ | Login</title>
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="../css/login.css">
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+</head>
+
+<body>
+
+    <div class="container">
+
+        <!-- Left Section -->
+        <div class="left-panel">
+
+            <div class="logo">
+                <i class="fa-solid fa-chart-line"></i>
+                <h1>InsightIQ</h1>
+            </div>
+
+            <h2>AI Company Research Assistant</h2>
+
+            <p>
+                Generate AI-powered company research,
+                account plans, SWOT analysis, sales strategies,
+                meeting briefs, dashboards and presentations
+                in just a few seconds.
+            </p>
+
+            <div class="features">
+
+                <div class="feature">
+                    <i class="fa-solid fa-magnifying-glass-chart"></i>
+                    <span>Deep Company Research</span>
+                </div>
+
+                <div class="feature">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    <span>Interactive Dashboards</span>
+                </div>
+
+                <div class="feature">
+                    <i class="fa-solid fa-file-powerpoint"></i>
+                    <span>Presentation Generator</span>
+                </div>
+
+                <div class="feature">
+                    <i class="fa-solid fa-brain"></i>
+                    <span>AI Memory & Insights</span>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Right Section -->
+        <div class="right-panel">
+
+            <div class="login-card">
+
+                <h2>Welcome Back 👋</h2>
+
+                <p class="subtitle">
+                    Login to continue your research.
+                </p>
+
+                <form id="loginForm">
+
+                    <!-- Email -->
+
+                    <div class="input-box">
+
+                        <label>Email Address</label>
+
+                        <div class="input-field">
+
+                            <i class="fa-solid fa-envelope"></i>
+
+                            <input
+                                type="email"
+                                id="email"
+                                placeholder="Enter your email"
+                                required>
+
+                        </div>
+
+                    </div>
+
+                    <!-- Password -->
+
+                    <div class="input-box">
+
+                        <label>Password</label>
+
+                        <div class="input-field">
+
+                            <i class="fa-solid fa-lock"></i>
+
+                            <input
+                                type="password"
+                                id="password"
+                                placeholder="Enter your password"
+                                required>
+
+                            <i class="fa-solid fa-eye toggle-password"
+                                id="togglePassword"></i>
+
+                        </div>
+
+                    </div>
+
+                    <!-- Remember -->
+
+                    <div class="options">
+
+                        <label class="remember">
+
+                            <input type="checkbox">
+
+                            Remember Me
+
+                        </label>
+
+                        <a href="#">Forgot Password?</a>
+
+                    </div>
+
+                    <!-- Button -->
+
+                    <button type="submit" class="login-btn">
+                        Login
+                    </button>
+
+                </form>
+
+                <div class="divider">
+                    <span>OR</span>
+                </div>
+
+                <button class="google-btn">
+
+                    <img src="https://cdn-icons-png.flaticon.com/512/2991/2991148.png"
+                        width="20">
+
+                    Continue with Google
+
+                </button>
+
+                <p class="register">
+
+                    Don't have an account?
+
+                    <a href="register.html">Register Now</a>
+
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- JavaScript -->
+    <script src="../js/login.js"></script>
+
+</body>
+</html>
