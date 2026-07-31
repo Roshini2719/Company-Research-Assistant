@@ -1,3 +1,68 @@
+const { GoogleGenAI } = require("@google/genai");
+const prompts = require("../utils/prompts");
+
+// Initialize Gemini API client if key is provided
+const apiKey = process.env.GEMINI_API_KEY;
+const ai = apiKey ? new GoogleGenAI({ apiKey }) : null;
+
+// Schemas for structured JSON output
+const schemas = {
+    overview: {
+        type: "OBJECT",
+        properties: {
+            headline: { type: "STRING", description: "Concise summary of the company's core business model" },
+            revenue: { type: "STRING", description: "Estimated latest annual revenue, e.g., 'US$34.9B (FY2024)'" },
+            employees: { type: "INTEGER", description: "Total headcount" },
+            founded: { type: "INTEGER", description: "Year of incorporation" },
+            headquarters: { type: "STRING", description: "HQ location city and state/country" },
+            ipo: { type: "STRING", description: "IPO status or stock exchange ticker symbol" }
+        },
+        required: ["headline", "revenue", "employees", "founded", "headquarters", "ipo"]
+    },
+    market_analysis: {
+        type: "OBJECT",
+        properties: {
+            tam: { type: "STRING", description: "Total Addressable Market size and growth details" },
+            trends: { 
+                type: "ARRAY", 
+                items: { type: "STRING" },
+                description: "List of top 3-4 key industry/segment trends"
+            },
+            position: { type: "STRING", description: "Competitive positioning summary" }
+        },
+        required: ["tam", "trends", "position"]
+    },
+    competitor_landscape: {
+        type: "OBJECT",
+        properties: {
+            competitors: {
+                type: "ARRAY",
+                items: {
+                    type: "OBJECT",
+                    properties: {
+                        name: { type: "STRING" },
+                        strength: { type: "STRING", description: "Primary strength of this competitor" },
+                        threat: { type: "STRING", description: "Level of threat, choose from: High, Medium, Low" },
+                        differentiator: { type: "STRING", description: "How the target company differentiates from them" }
+                    },
+                    required: ["name", "strength", "threat", "differentiator"]
+                }
+            }
+        },
+        required: ["competitors"]
+    },
+    swot: {
+        type: "OBJECT",
+        properties: {
+            strengths: { type: "ARRAY", items: { type: "STRING" }, description: "Core competencies and internal strengths" },
+            weaknesses: { type: "ARRAY", items: { type: "STRING" }, description: "Internal gaps and areas of weakness" },
+            opportunities: { type: "ARRAY", items: { type: "STRING" }, description: "External growth opportunities" },
+            threats: { type: "ARRAY", items: { type: "STRING" }, description: "External threats and market pressures" }
+        },
+        required: ["strengths", "weaknesses", "opportunities", "threats"]
+    }
+};
+
 const PRESETS = {
     salesforce: {
         overview: {
@@ -190,7 +255,7 @@ const PRESETS = {
     }
 };
 
-exports.generateAnalysis = async (companyName, key) => {
+async function generateMockAnalysis(companyName, key) {
     const cleanName = String(companyName).toLowerCase().trim();
     let matchedKey = null;
 
@@ -272,5 +337,48 @@ exports.generateAnalysis = async (companyName, key) => {
             };
         default:
             return {};
+    }
+}
+
+exports.generateAnalysis = async (companyName, key) => {
+    if (!ai) {
+        console.warn("⚠️ GEMINI_API_KEY is not set. Falling back to preset/mock generator.");
+        return generateMockAnalysis(companyName, key);
+    }
+
+    try {
+        const promptFunc = {
+            overview: prompts.overviewPrompt,
+            market_analysis: prompts.marketAnalysisPrompt,
+            competitor_landscape: prompts.competitorLandscapePrompt,
+            swot: prompts.swotPrompt
+        }[key];
+
+        if (!promptFunc) {
+            throw new Error(`Unknown analysis key: ${key}`);
+        }
+
+        const prompt = promptFunc(companyName);
+        const schema = schemas[key];
+
+        const response = await ai.models.generateContent({
+            model: "gemini-2.5-flash",
+            contents: prompt,
+            config: {
+                systemInstruction: prompts.researchSystemPrompt,
+                responseMimeType: "application/json",
+                responseSchema: schema
+            }
+        });
+
+        if (!response.text) {
+            throw new Error("Empty response received from Gemini API");
+        }
+
+        return JSON.parse(response.text);
+    } catch (err) {
+        console.error(`❌ Gemini API call failed for section '${key}':`, err.message);
+        console.warn("Falling back to preset/mock generator due to API error.");
+        return generateMockAnalysis(companyName, key);
     }
 };

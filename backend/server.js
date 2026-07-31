@@ -20,6 +20,9 @@ app.use((req, res, next) => {
 app.use("/api/auth", require("./routes/auth"));
 app.use("/api/plans", require("./routes/plans"));
 app.use("/api/chat", require("./routes/chat"));
+app.use("/api/company", require("./routes/company"));
+app.use("/api/dashboard", require("./routes/dashboard"));
+app.use("/api/history", require("./routes/history"));
 
 app.get("/api/health", (req, res) => {
     res.json({
