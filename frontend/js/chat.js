@@ -32,9 +32,18 @@ function addMessage(role, html) {
         : `<i class="fa-solid fa-robot"></i>`;
     const el = document.createElement("div");
     el.className = "msg " + role;
+    
+    let speakButtonHtml = "";
+    if (role !== "user") {
+        speakButtonHtml = `<button class="speak-btn" onclick="speakText(this.closest('.bubble').querySelector('.msg-text').innerText, this)"><i class="fa-solid fa-volume-high"></i> Listen</button>`;
+    }
+
     el.innerHTML = `
         <div class="msg-avatar">${avatarContent}</div>
-        <div class="bubble">${html}</div>`;
+        <div class="bubble">
+            <div class="msg-text">${html}</div>
+            ${speakButtonHtml}
+        </div>`;
     messagesEl.appendChild(el);
     messagesEl.scrollTop = messagesEl.scrollHeight;
     return el;
@@ -274,6 +283,7 @@ function toggleMic() {
         listening = true;
         document.getElementById("micBtn").classList.add("listening");
         document.getElementById("micBtn").innerHTML = '<i class="fa-solid fa-microphone-lines"></i>';
+        document.getElementById("audioWave").classList.add("active");
     };
     recognition.onresult = (e) => {
         const transcript = e.results[0][0].transcript;
@@ -291,6 +301,7 @@ function stopListening() {
     const btn = document.getElementById("micBtn");
     btn.classList.remove("listening");
     btn.innerHTML = '<i class="fa-solid fa-microphone"></i>';
+    document.getElementById("audioWave").classList.remove("active");
 }
 
 // ---------- Toast ----------
@@ -308,6 +319,13 @@ async function init() {
     initNav();
     addMessage("ai", "Hello! I'm your research agent. I can generate account plans with market analysis, competitor landscapes, and SWOT — just name a company. If my sources conflict, I'll ask you to verify before finalizing.");
     await loadPlans();
+
+    // Bind Enter key to input
+    inputEl.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+            sendMessage();
+        }
+    });
 
     const params = new URLSearchParams(window.location.search);
     const q = params.get("q");

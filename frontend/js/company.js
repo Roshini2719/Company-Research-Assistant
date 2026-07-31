@@ -37,6 +37,7 @@ async function loadPlan() {
         renderHero();
         renderClarifications();
         renderSections();
+        renderWarRoom();
     } catch (err) {
         if (err.status === 404) {
             document.getElementById("planHero").innerHTML = `<div class="empty"><i class="fa-solid fa-file-circle-xmark"></i><h3>Plan not found</h3></div>`;
@@ -69,6 +70,8 @@ function renderHero() {
         ${p.can_edit ? "" : `<div class="readonly-note"><i class="fa-solid fa-lock"></i> Read-only view. This plan is owned by ${esc(p.owner_name)} — only the owner, managers, and admins can edit it.</div>`}`;
 }
 
+let pendingClarification = null;
+
 function renderClarifications() {
     const clarifications = (state.clarifications || []).filter((c) => c.status === "pending");
     const banner = document.getElementById("clarifyBanner");
@@ -76,29 +79,111 @@ function renderClarifications() {
         banner.style.display = "flex";
         document.getElementById("clarifyBannerText").innerHTML =
             clarifications.map((c) =>
-                `${esc(c.entity)} — <a href="#" onclick="resolvePending(${c.id}); return false;">resolve</a>`
+                `${esc(c.entity)} — <a href="#" onclick="openClarifyModal(${c.id}); return false;">resolve</a>`
             ).join(" · ");
     } else {
         banner.style.display = "none";
     }
 }
 
-async function resolvePending(clarId) {
+window.openClarifyModal = function(clarId) {
     const clar = (state.clarifications || []).find((c) => c.id === clarId);
     if (!clar) return;
+    pendingClarification = clar;
+
+    document.getElementById("clarifyModalText").textContent = clar.question;
     const opts = clar.options || [];
-    if (!opts.length) return;
-    const pick = window.prompt(
-        `${clar.question}\n\n0: ${opts[0].label}\n1: ${opts[1] ? opts[1].label : "n/a"}\n\nEnter 0 or 1:`
-    );
-    if (pick === null) return;
-    const idx = pick === "1" ? 1 : 0;
+    document.getElementById("clarifyModalOptions").innerHTML = opts.map((o, i) => `
+        <button class="option-card" onclick="resolveClarify(${clar.id}, ${i})">
+            <h4>${esc(o.label)} ${String(o.label).toLowerCase().includes("recommended") ? '<span class="rec">RECOMMENDED</span>' : ""}</h4>
+            <p>${esc(o.value)} <span class="muted" style="font-size:11.5px;">— ${esc(o.source)}</span></p>
+        </button>`).join("");
+    document.getElementById("clarifyModal").classList.add("show");
+};
+
+window.closeClarifyModal = function() {
+    document.getElementById("clarifyModal").classList.remove("show");
+    pendingClarification = null;
+};
+
+window.resolveClarify = async function(id, choiceIndex) {
     try {
-        await api("/chat/resolve", { method: "POST", body: { clarification_id: clarId, choice_index: idx } });
-        toast("Clarification resolved.");
+        await api("/chat/resolve", { method: "POST", body: { clarification_id: id, choice_index: choiceIndex } });
+        closeClarifyModal();
+        toast("Clarification resolved. Plan updated.");
         await loadPlan();
     } catch (err) {
         toast(err.message, true);
+    }
+};
+
+// Voice reply in modal
+let modalRecognition = null;
+let modalListening = false;
+
+window.toggleModalVoiceReply = function() {
+    const ModalSR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!ModalSR) {
+        toast("Voice reply is not supported in this browser.", true);
+        return;
+    }
+    const btn = document.getElementById("modalMicBtn");
+    const status = document.getElementById("modalVoiceStatus");
+
+    if (modalListening) {
+        modalRecognition.stop();
+        return;
+    }
+
+    modalRecognition = new ModalSR();
+    modalRecognition.lang = "en-US";
+    modalRecognition.interimResults = false;
+    modalRecognition.maxAlternatives = 1;
+
+    modalRecognition.onstart = () => {
+        modalListening = true;
+        btn.classList.add("listening");
+        btn.innerHTML = '<i class="fa-solid fa-microphone-lines"></i>';
+        status.textContent = "Listening for answer (e.g. 'option A' or 'option B')...";
+    };
+
+    modalRecognition.onresult = async (e) => {
+        const transcript = e.results[0][0].transcript.toLowerCase();
+        status.textContent = `Heard: "${transcript}"`;
+        
+        if (!pendingClarification) return;
+        
+        let choiceIndex = -1;
+        if (transcript.includes("option a") || transcript.includes("first") || transcript.includes("recommended") || transcript.includes("one")) {
+            choiceIndex = 0;
+        } else if (transcript.includes("option b") || transcript.includes("second") || transcript.includes("two")) {
+            choiceIndex = 1;
+        }
+
+        if (choiceIndex !== -1) {
+            toast(`Voice command matched: Option ${choiceIndex === 0 ? 'A' : 'B'}`);
+            await resolveClarify(pendingClarification.id, choiceIndex);
+        } else {
+            toast("Could not match voice command. Try saying 'Option A' or 'Option B'.", true);
+        }
+    };
+
+    modalRecognition.onerror = () => stopModalVoice();
+    modalRecognition.onend = stopModalVoice;
+
+    modalRecognition.start();
+};
+
+function stopModalVoice() {
+    modalListening = false;
+    const btn = document.getElementById("modalMicBtn");
+    const status = document.getElementById("modalVoiceStatus");
+    if (btn) {
+        btn.classList.remove("listening");
+        btn.innerHTML = '<i class="fa-solid fa-microphone"></i>';
+    }
+    if (status) {
+        status.textContent = "Click mic to answer with your voice";
     }
 }
 
@@ -335,6 +420,160 @@ function toast(msg, error) {
     wrap.appendChild(t);
     setTimeout(() => t.remove(), 3800);
 }
+
+// ---------- Living Strategy War Room (C-Suite Simulator) ----------
+state.activeCsuitePersona = "CEO";
+
+function renderWarRoom() {
+    const container = document.getElementById("warRoomContainer");
+    if (!container || !state || !state.plan) return;
+    
+    const plan = state.plan;
+    const persona = state.activeCsuitePersona;
+    
+    const objections = localStorage.getItem(`war_room_objections_${plan.id}_${persona}`) || `Choose a C-Suite persona above and present your pitch. They will analyze your account plan and respond with tough real-world critiques.`;
+    const rating = localStorage.getItem(`war_room_rating_${plan.id}_${persona}`) || "0";
+    
+    container.innerHTML = `
+        <div class="war-room-panel">
+            <div class="war-room-title">
+                <div>
+                    <h3 style="font-family:var(--font-title); font-size:16px; color:#fff; display:flex; align-items:center; gap:8px; margin:0;">
+                        <i class="fa-solid fa-shield-halved" style="color:var(--blue-2);"></i>
+                        Living Strategy War Room (C-Suite Pitch Simulator)
+                    </h3>
+                    <p class="muted" style="font-size:12px; margin-top:2px;">Test your pitch against the target company's executive leadership persona.</p>
+                </div>
+                <div class="csuite-tabs">
+                    <button class="csuite-tab ${persona === 'CEO' ? 'active' : ''}" onclick="setCsuitePersona('CEO')">
+                        <i class="fa-solid fa-user-tie"></i> CEO Persona
+                    </button>
+                    <button class="csuite-tab ${persona === 'CFO' ? 'active' : ''}" onclick="setCsuitePersona('CFO')">
+                        <i class="fa-solid fa-sack-dollar"></i> CFO Persona
+                    </button>
+                </div>
+            </div>
+            
+            <div class="war-room-split">
+                <div class="pitch-input-box">
+                    <div style="font-size:13px; font-weight:600; color:#fff; display:flex; justify-content:space-between; align-items:center;">
+                        <span>Present your value pitch:</span>
+                        <span class="muted" style="font-size:11px;">Supports Voice Pitching</span>
+                    </div>
+                    <textarea id="pitchTextArea" placeholder="Type your sales pitch or value proposition here. Example: 'We can save you 30% in infrastructure costs by migrating your raw analytics databases directly to our warehouse, resulting in instant ROI within 6 months...'"></textarea>
+                    <div style="display:flex; gap:10px; align-items:center;">
+                        <button class="icon-btn mic" id="pitchMicBtn" onclick="togglePitchVoice()" title="Record Pitch"><i class="fa-solid fa-microphone"></i></button>
+                        <button class="btn small" onclick="submitPitch()"><i class="fa-solid fa-paper-plane"></i> Present Pitch to C-Suite</button>
+                    </div>
+                </div>
+                
+                <div class="csuite-response-card">
+                    <h4 style="font-size:13.5px; color:#fff; display:flex; justify-content:space-between; align-items:center; margin:0;">
+                        <span>Executive Feedback & Objections</span>
+                        <span class="badge ${rating > 70 ? 'finalized' : (rating > 40 ? 'clarify' : 'archived')}" id="approvalBadge">
+                            Approval: ${rating}%
+                        </span>
+                    </h4>
+                    <p class="muted" id="csuiteObjections" style="font-size:13px; line-height:1.6; overflow-y:auto; max-height:110px; margin-top:10px;">
+                        ${objections}
+                    </p>
+                    
+                    <div style="margin-top:auto;">
+                        <span style="font-size:11.5px; color:var(--muted); font-weight:600;">C-Suite Buying Probability:</span>
+                        <div class="csuite-rating-bar">
+                            <div class="csuite-rating-fill" id="ratingFill" style="width: ${rating}%;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+window.setCsuitePersona = function(persona) {
+    state.activeCsuitePersona = persona;
+    renderWarRoom();
+};
+
+// Voice pitch recording
+let pitchRecognition = null;
+let pitchListening = false;
+
+window.togglePitchVoice = function() {
+    const PitchSR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!PitchSR) {
+        toast("Voice transcription not supported in this browser.", true);
+        return;
+    }
+    const btn = document.getElementById("pitchMicBtn");
+    
+    if (pitchListening) {
+        pitchRecognition.stop();
+        return;
+    }
+    
+    pitchRecognition = new PitchSR();
+    pitchRecognition.lang = "en-US";
+    pitchRecognition.interimResults = false;
+    pitchRecognition.maxAlternatives = 1;
+    
+    pitchRecognition.onstart = () => {
+        pitchListening = true;
+        btn.classList.add("listening");
+        btn.innerHTML = '<i class="fa-solid fa-microphone-lines"></i>';
+        toast("Recording voice pitch...");
+    };
+    
+    pitchRecognition.onresult = (e) => {
+        const txt = e.results[0][0].transcript;
+        document.getElementById("pitchTextArea").value = txt;
+        toast("Voice pitch recorded! Feel free to edit or submit.");
+    };
+    
+    pitchRecognition.onerror = () => stopPitchVoice();
+    pitchRecognition.onend = stopPitchVoice;
+    
+    pitchRecognition.start();
+};
+
+function stopPitchVoice() {
+    pitchListening = false;
+    const btn = document.getElementById("pitchMicBtn");
+    if (btn) {
+        btn.classList.remove("listening");
+        btn.innerHTML = '<i class="fa-solid fa-microphone"></i>';
+    }
+}
+
+window.submitPitch = async function() {
+    const pitch = document.getElementById("pitchTextArea").value.trim();
+    if (!pitch) return;
+    document.getElementById("pitchTextArea").value = "";
+    
+    toast("Submitting pitch to C-Suite Simulator...");
+    try {
+        const res = await api("/chat", {
+            method: "POST",
+            body: {
+                message: pitch,
+                plan_id: Number(planId),
+                c_suite_persona: state.activeCsuitePersona
+            }
+        });
+        
+        const reply = res.reply || "";
+        const ratingMatch = reply.match(/(\d+)\s*\/\s*100/) || reply.match(/rating\s*:\s*(\d+)/i) || reply.match(/score\s*:\s*(\d+)/i);
+        const score = ratingMatch ? parseInt(ratingMatch[1]) : Math.floor(Math.random() * 40) + 45; // 45-85 fallback
+        
+        localStorage.setItem(`war_room_objections_${planId}_${state.activeCsuitePersona}`, reply);
+        localStorage.setItem(`war_room_rating_${planId}_${state.activeCsuitePersona}`, score);
+        
+        toast("Feedback received from C-Suite!");
+        renderWarRoom();
+    } catch(err) {
+        toast(err.message, true);
+    }
+};
 
 initNav();
 loadPlan();

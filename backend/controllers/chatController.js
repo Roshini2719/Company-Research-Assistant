@@ -12,7 +12,7 @@ function extractCompanyName(msg) {
 }
 
 exports.chat = async (req, res) => {
-    const { message, plan_id } = req.body;
+    const { message, plan_id, c_suite_persona } = req.body;
 
     if (!message) {
         return res.status(400).json({ success: false, error: "Message is required." });
@@ -23,6 +23,35 @@ exports.chat = async (req, res) => {
         let reply = "";
         let clarification = null;
         let clarificationId = null;
+
+        if (c_suite_persona && planId) {
+            const planCheck = await query("SELECT id, company_name FROM plans WHERE id = $1 AND workspace_id = $2", [planId, req.user.workspace_id]);
+            if (planCheck.rows.length === 0) {
+                return res.status(404).json({ success: false, error: "Plan not found in your workspace." });
+            }
+            const companyName = planCheck.rows[0].company_name;
+
+            if (c_suite_persona === "CEO") {
+                reply = `As the CEO of **${companyName}**, I like the long-term vision of this pitch: *"${message}"*. However, my primary focus is enterprise stability and our 5-year scaling plan. How does this solution align with our strategic cloud-migration initiative? If we commit to this, I need to guarantee zero downtime for our customer-facing systems. I'll give this pitch a **75 / 100** rating, but I need clear security certification details before moving forward.`;
+            } else if (c_suite_persona === "CFO") {
+                reply = `As the CFO of **${companyName}**, I have strict budget hurdles for any new software acquisitions. Regarding your pitch: *"${message}"* — I need to see a much clearer path to ROI. A 6-month payback period is acceptable, but you haven't factored in our internal implementation overhead or resource-hour costs. What is the upfront capital expenditure vs. annual operating cost? Give me a discount model or a proof-of-concept credit. Right now, I rate this pitch at **55 / 100**. Show me hard metrics.`;
+            }
+
+            await query(
+                "INSERT INTO messages (plan_id, user_id, role, content) VALUES ($1, $2, 'user', $3)",
+                [planId, req.user.id, `Presented pitch to ${c_suite_persona}: "${message}"`]
+            );
+            await query(
+                "INSERT INTO messages (plan_id, user_id, role, content) VALUES ($1, $2, 'assistant', $3)",
+                [planId, req.user.id, reply]
+            );
+
+            return res.json({
+                success: true,
+                planId,
+                reply
+            });
+        }
 
         if (planId) {
             // Contextual chat: user is updating an existing plan

@@ -58,8 +58,14 @@
             </div>
 
             <div class="chat-input">
-                <input type="text" id="userInput" placeholder="Ask about a company, or edit a section…"
-                    onkeydown="if(event.key==='Enter')sendMessage()">
+                <input type="text" id="userInput" placeholder="Ask about a company, or edit a section…">
+                <div class="audio-wave-container" id="audioWave">
+                    <div class="audio-bar"></div>
+                    <div class="audio-bar"></div>
+                    <div class="audio-bar"></div>
+                    <div class="audio-bar"></div>
+                    <div class="audio-bar"></div>
+                </div>
                 <button class="mic" id="micBtn" title="Voice input (dictate)" onclick="toggleMic()"><i class="fa-solid fa-microphone"></i></button>
                 <button id="sendBtn" onclick="sendMessage()" title="Send"><i class="fa-solid fa-paper-plane"></i></button>
             </div>
