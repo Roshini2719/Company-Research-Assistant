@@ -10,34 +10,53 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-// ---- API routes ----
+// Log every request
+app.use((req, res, next) => {
+    console.log(req.method, req.url);
+    next();
+});
+
+// API Routes
 app.use("/api/auth", require("./routes/auth"));
 app.use("/api/plans", require("./routes/plans"));
 app.use("/api/chat", require("./routes/chat"));
 
 app.get("/api/health", (req, res) => {
-    res.json({ status: "ok", service: "InsightIQ Backend" });
+    res.json({
+        status: "ok"
+    });
 });
 
-// ---- Frontend static ----
+// Frontend
 app.use(express.static(path.join(__dirname, "..", "frontend")));
 
 app.use((err, req, res, next) => {
-    console.error("Unhandled error:", err);
-    res.status(500).json({ error: "Internal server error" });
+    console.error(err);
+    res.status(500).json({
+        message: "Internal Server Error"
+    });
 });
 
 const PORT = process.env.PORT || 3000;
 
 (async () => {
+
     try {
+
         await initSchema();
+
         app.listen(PORT, () => {
-            console.log(`InsightIQ backend running on http://localhost:${PORT}`);
-            console.log(`Frontend: http://localhost:${PORT}/pages/login.html`);
+
+            console.log("Server running");
+            console.log(`http://localhost:${PORT}`);
+            console.log(`Login Page -> http://localhost:${PORT}/pages/login.html`);
+
         });
+
     } catch (err) {
-        console.error("Failed to start server:", err);
-        process.exit(1);
+
+        console.error(err);
+
     }
+
 })();

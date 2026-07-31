@@ -1,12 +1,9 @@
-/*=========================================================
-  InsightIQ - Premium Neon UI
-  PART 1 : Global Styles, Background & Left Panel
-=========================================================*/
+/* ============================
+   InsightIQ Login
+   Enterprise UI
+============================ */
 
-/* Google Font */
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
-
-/* RESET */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
 
 *{
     margin:0;
@@ -14,1699 +11,390 @@
     box-sizing:border-box;
 }
 
-html{
-    scroll-behavior:smooth;
-}
-
 body{
     font-family:'Poppins',sans-serif;
-
-    background:linear-gradient(
-        135deg,
-        #041021,
-        #0b1638,
-        #24104d
-    );
-
+    background:#f4f7fb;
+    color:#1f2937;
     min-height:100vh;
-
-    overflow-x:hidden;
-    overflow-y:auto;
-
-    display:flex;
-    justify-content:center;
-    align-items:flex-start;
-
-    padding:40px;
-
-    position:relative;
-
-    color:white;
 }
-
-/*=========================================================
-BACKGROUND
-=========================================================*/
-
-body::before{
-
-    content:"";
-
-    position:fixed;
-
-    inset:0;
-
-    background:
-
-    radial-gradient(circle at 15% 20%,
-    rgba(0,255,255,.28),
-    transparent 30%),
-
-    radial-gradient(circle at 85% 20%,
-    rgba(168,85,247,.30),
-    transparent 35%),
-
-    radial-gradient(circle at 50% 90%,
-    rgba(255,0,255,.20),
-    transparent 35%),
-
-    linear-gradient(
-    135deg,
-    #04050f,
-    #081426,
-    #0d1338,
-    #1a0f45
-    );
-
-    z-index:-3;
-
-}
-
-/* Animated Grid */
-
-body::after{
-
-    content:"";
-
-    position:fixed;
-
-    inset:0;
-
-    background-image:
-
-    linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px),
-
-    linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px);
-
-    background-size:55px 55px;
-
-    z-index:-2;
-
-}
-
-/*=========================================================
-FLOATING GLOW CIRCLES
-=========================================================*/
-
-.background{
-
-    position:fixed;
-
-    inset:0;
-
-    overflow:hidden;
-
-    z-index:-1;
-
-}
-
-.background span{
-
-    position:absolute;
-
-    border-radius:50%;
-
-    filter:blur(80px);
-
-    opacity:.65;
-
-    animation:float 18s infinite ease-in-out;
-
-}
-
-.background span:nth-child(1){
-
-    width:350px;
-    height:350px;
-
-    background:#00F5FF;
-
-    left:-120px;
-    top:-80px;
-
-}
-
-.background span:nth-child(2){
-
-    width:280px;
-    height:280px;
-
-    background:#A855F7;
-
-    right:-80px;
-    top:60px;
-
-    animation-duration:22s;
-
-}
-
-.background span:nth-child(3){
-
-    width:320px;
-    height:320px;
-
-    background:#FF00FF;
-
-    bottom:-80px;
-    left:20%;
-
-    animation-duration:20s;
-
-}
-
-.background span:nth-child(4){
-
-    width:260px;
-    height:260px;
-
-    background:#38BDF8;
-
-    bottom:30px;
-    right:10%;
-
-    animation-duration:25s;
-
-}
-
-/*=========================================================
-MAIN CONTAINER
-=========================================================*/
 
 .container{
-    width:95%;
-    max-width:1700px;
-
     display:flex;
-    flex-direction:row;
-
-    justify-content:space-between;
-    align-items:center;
-
-    gap:60px;
-
     min-height:100vh;
-
-    padding:60px;
-
-    margin:auto;
 }
-/*=========================================================
-LEFT PANEL
-=========================================================*/
+
+/* ============================
+   LEFT PANEL
+============================ */
 
 .left-panel{
-
-    width:58%;
-
+    width:55%;
+    background:linear-gradient(135deg,#1E3A8A,#2563EB);
+    color:white;
+    padding:70px;
     display:flex;
-
     flex-direction:column;
-
     justify-content:center;
-
 }
 
-/*=========================================================
-LOGO
-=========================================================*/
+.brand{
+    display:flex;
+    align-items:center;
+    gap:18px;
+    margin-bottom:70px;
+}
 
 .logo{
-
-    width:120px;
-
-    height:120px;
-
-    border-radius:50%;
-
+    width:65px;
+    height:65px;
+    border-radius:16px;
+    background:white;
     display:flex;
-
-    justify-content:center;
-
     align-items:center;
-
-    background:
-
-    linear-gradient(
-    135deg,
-    #00F5FF,
-    #7C3AED,
-    #FF00FF
-    );
-
-    box-shadow:
-
-    0 0 30px cyan,
-
-    0 0 70px #7C3AED,
-
-    0 0 110px #FF00FF;
-
-    margin-bottom:30px;
-
-    animation:pulse 3s infinite;
-
+    justify-content:center;
+    color:#2563EB;
+    font-size:30px;
 }
-
-.logo i{
-
-    font-size:55px;
-
-    color:white;
-
-}
-
-/*=========================================================
-BRAND
-=========================================================*/
 
 .brand h1{
-
-    font-size:78px;
-
-    font-weight:800;
-
-    margin-bottom:12px;
-
-    background:
-
-    linear-gradient(
-
-    90deg,
-
-    #00F5FF,
-
-    #38BDF8,
-
-    #A855F7,
-
-    #FF00FF
-
-    );
-
-    background-size:250%;
-
-    -webkit-background-clip:text;
-
-    -webkit-text-fill-color:transparent;
-
-    animation:gradientMove 6s infinite linear;
-
-    text-shadow:
-
-    0 0 20px rgba(0,255,255,.45);
-
+    font-size:34px;
+    font-weight:700;
 }
 
-.tagline{
+.brand p{
+    margin-top:4px;
+    color:#dbeafe;
+}
 
+.hero h2{
+    font-size:48px;
+    line-height:1.2;
+    margin-bottom:25px;
+    max-width:600px;
+}
+
+.hero p{
+    font-size:18px;
+    line-height:1.8;
+    color:#dbeafe;
+    max-width:650px;
+}
+
+.feature-list{
+    margin-top:60px;
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:22px;
+}
+
+.feature{
+    display:flex;
+    align-items:center;
+    gap:15px;
+    background:rgba(255,255,255,.12);
+    padding:18px 20px;
+    border-radius:12px;
+}
+
+.feature i{
     font-size:22px;
-
-    color:#A5F3FC;
-
-    margin-bottom:45px;
-
 }
 
-/*=========================================================
-HEADINGS
-=========================================================*/
-
-.left-panel h2{
-
-    font-size:78px;
-
-    line-height:85px;
-
-    font-weight:800;
-
-    margin-bottom:28px;
-
-    color:white;
-
-    text-shadow:
-
-    0 0 20px cyan,
-
-    0 0 40px rgba(0,255,255,.35);
-
-}
-
-.description{
-
-    font-size:23px;
-
-    color:#D6E4FF;
-
-    line-height:42px;
-
-    max-width:700px;
-
-    margin-bottom:45px;
-
-}
-
-/*=========================================================
-FEATURE CARDS
-=========================================================*/
-
-.features{
-
-    display:flex;
-
-    flex-direction:column;
-
-    gap:22px;
-
-}
-
-.feature-card{
-
-    display:flex;
-
-    align-items:center;
-
-    gap:22px;
-
-    padding:22px;
-
-    border-radius:22px;
-
-    background:rgba(255,255,255,.05);
-
-    border:1px solid rgba(0,255,255,.18);
-
-    backdrop-filter:blur(18px);
-
-    transition:.4s;
-
-}
-
-.feature-card:hover{
-
-    transform:translateX(10px);
-
-    border-color:#00F5FF;
-
-    box-shadow:
-
-    0 0 25px cyan,
-
-    0 0 55px rgba(168,85,247,.30);
-
-}
-
-.feature-card i{
-
-    width:68px;
-
-    height:68px;
-
-    border-radius:50%;
-
-    display:flex;
-
-    justify-content:center;
-
-    align-items:center;
-
-    font-size:28px;
-
-    color:white;
-
-    background:
-
-    linear-gradient(
-
-    135deg,
-
-    #00F5FF,
-
-    #A855F7
-
-    );
-
-    box-shadow:
-
-    0 0 25px cyan,
-
-    0 0 45px #A855F7;
-
-}
-
-.feature-card h4{
-
-    font-size:24px;
-
-    margin-bottom:5px;
-
-}
-
-.feature-card p{
-
-    font-size:16px;
-
-    color:#D6E4FF;
-
-}
-
-/*=========================================================
-STATS
-=========================================================*/
-
-.stats{
-
-    display:flex;
-
-    gap:45px;
-
-    margin-top:55px;
-
-}
-
-.stat{
-
-    text-align:center;
-
-}
-
-.stat h3{
-
-    font-size:42px;
-
-    color:#00F5FF;
-
-    text-shadow:0 0 20px cyan;
-
-}
-
-.stat span{
-
-    font-size:16px;
-
-    color:#D6E4FF;
-
-}
-
-/*=========================================================
-  InsightIQ - Premium Neon UI
-  PART 2 : Login Card, Form & Buttons
-=========================================================*/
-
-/*=========================================================
-RIGHT PANEL
-=========================================================*/
+/* ============================
+   RIGHT PANEL
+============================ */
 
 .right-panel{
-
-    flex:0.9;
-
+    width:45%;
     display:flex;
-
     justify-content:center;
-
     align-items:center;
-
     padding:60px;
-
-    position:relative;
-
 }
-
-/*=========================================================
-LOGIN CARD
-=========================================================*/
 
 .login-card{
-
     width:100%;
-
-    max-width:560px;
-
-    padding:55px;
-
-    position:relative;
-
-    overflow:hidden;
-
-    border-radius:32px;
-
-    background:rgba(10,15,35,.65);
-
-    backdrop-filter:blur(35px);
-
-    border:1px solid rgba(0,255,255,.25);
-
-    box-shadow:
-
-    0 0 30px rgba(0,255,255,.15),
-
-    0 0 70px rgba(168,85,247,.20),
-
-    inset 0 0 30px rgba(255,255,255,.03);
-
+    max-width:450px;
+    background:white;
+    border-radius:18px;
+    padding:45px;
+    box-shadow:0 15px 40px rgba(0,0,0,.08);
 }
-
-/* Animated Border */
-
-.login-card::before{
-
-    content:"";
-
-    position:absolute;
-
-    inset:-2px;
-
-    border-radius:32px;
-
-    padding:2px;
-
-    background:linear-gradient(
-
-    45deg,
-
-    #00F5FF,
-
-    #00D9FF,
-
-    #8B5CF6,
-
-    #FF00FF,
-
-    #00F5FF
-
-    );
-
-    background-size:400%;
-
-    animation:borderFlow 8s linear infinite;
-
-    -webkit-mask:
-
-    linear-gradient(#fff 0 0) content-box,
-
-    linear-gradient(#fff 0 0);
-
-    -webkit-mask-composite:xor;
-
-    mask-composite:exclude;
-
-}
-
-/* Shine */
-
-.login-card::after{
-
-    content:"";
-
-    position:absolute;
-
-    width:180px;
-
-    height:600px;
-
-    background:rgba(255,255,255,.08);
-
-    transform:rotate(35deg);
-
-    top:-180px;
-
-    left:-260px;
-
-    transition:1s;
-
-}
-
-.login-card:hover::after{
-
-    left:720px;
-
-}
-
-/*=========================================================
-HEADER
-=========================================================*/
 
 .login-header{
-
-    text-align:center;
-
     margin-bottom:35px;
-
 }
 
 .login-header h2{
-
-    font-size:48px;
-
-    font-weight:800;
-
-    color:white;
-
-    margin-bottom:12px;
-
-    text-shadow:
-
-    0 0 15px cyan,
-
-    0 0 30px rgba(168,85,247,.35);
-
+    font-size:32px;
+    color:#111827;
+    margin-bottom:8px;
 }
 
 .login-header p{
-
-    color:#C7D2FE;
-
-    font-size:17px;
-
-    line-height:30px;
-
+    color:#6b7280;
 }
 
-/*=========================================================
-ERROR MESSAGE
-=========================================================*/
-
-.form-error{
-
-    display:none;
-
-    margin-bottom:20px;
-
-    padding:14px;
-
-    border-radius:14px;
-
-    background:rgba(255,0,80,.15);
-
-    border:1px solid rgba(255,0,80,.4);
-
-    color:#FFD1D9;
-
-}
-
-/*=========================================================
-FORM
-=========================================================*/
+/* ============================
+   FORM
+============================ */
 
 .input-group{
-
-    margin-bottom:24px;
-
+    margin-bottom:22px;
 }
 
 .input-group label{
-
     display:block;
-
-    margin-bottom:10px;
-
-    font-size:15px;
-
-    color:#E0F2FE;
-
+    font-size:14px;
     font-weight:600;
-
+    margin-bottom:8px;
+    color:#374151;
 }
 
-/*=========================================================
-INPUT FIELD
-=========================================================*/
-
 .input-field{
-
     position:relative;
+}
 
+.input-field i:first-child{
+    position:absolute;
+    left:18px;
+    top:50%;
+    transform:translateY(-50%);
+    color:#6b7280;
 }
 
 .input-field input{
-
     width:100%;
-
-    height:62px;
-
-    padding-left:58px;
-
-    padding-right:55px;
-
-    border-radius:18px;
-
-    border:1px solid rgba(255,255,255,.15);
-
-    background:rgba(255,255,255,.05);
-
-    color:white;
-
-    font-size:16px;
-
+    height:54px;
+    border:1px solid #d1d5db;
+    border-radius:10px;
+    padding:0 50px;
+    font-size:15px;
+    transition:.25s;
     outline:none;
-
-    transition:.35s;
-
-}
-
-.input-field input::placeholder{
-
-    color:#B6C2E1;
-
-}
-
-.input-field input:hover{
-
-    border-color:#00F5FF;
-
+    background:white;
 }
 
 .input-field input:focus{
-
-    border-color:#00F5FF;
-
-    background:rgba(255,255,255,.08);
-
-    box-shadow:
-
-    0 0 15px cyan,
-
-    0 0 35px rgba(168,85,247,.25);
-
-}
-
-/* Icons */
-
-.input-field i:first-child{
-
-    position:absolute;
-
-    left:20px;
-
-    top:50%;
-
-    transform:translateY(-50%);
-
-    font-size:20px;
-
-    color:#00F5FF;
-
+    border-color:#2563EB;
+    box-shadow:0 0 0 4px rgba(37,99,235,.15);
 }
 
 .toggle-password{
-
     position:absolute;
-
-    right:20px;
-
+    right:18px;
     top:50%;
-
     transform:translateY(-50%);
-
-    color:#B6C2E1;
-
     cursor:pointer;
-
-    transition:.3s;
-
+    color:#6b7280;
 }
 
-.toggle-password:hover{
-
-    color:#00F5FF;
-
-}
-
-/*=========================================================
-OPTIONS
-=========================================================*/
+/* ============================
+   OPTIONS
+============================ */
 
 .options{
-
     display:flex;
-
     justify-content:space-between;
-
     align-items:center;
-
-    margin:18px 0 30px;
-
-}
-
-.remember{
-
-    display:flex;
-
-    align-items:center;
-
-    gap:10px;
-
-    color:#E2E8F0;
-
-    font-size:15px;
-
-}
-
-.remember input{
-
-    accent-color:#00F5FF;
-
+    margin:25px 0;
+    font-size:14px;
 }
 
 .options a{
-
-    color:#00F5FF;
-
+    color:#2563EB;
     text-decoration:none;
-
-    transition:.3s;
-
 }
 
 .options a:hover{
-
-    color:#FF00FF;
-
+    text-decoration:underline;
 }
 
-/*=========================================================
-LOGIN BUTTON
-=========================================================*/
+.remember{
+    display:flex;
+    align-items:center;
+    gap:8px;
+}
+
+/* ============================
+   BUTTON
+============================ */
 
 .login-btn{
-
     width:100%;
-
-    height:64px;
-
+    height:54px;
     border:none;
-
-    border-radius:18px;
-
-    cursor:pointer;
-
+    border-radius:10px;
+    background:#2563EB;
     color:white;
-
-    font-size:19px;
-
-    font-weight:700;
-
-    letter-spacing:1px;
-
-    background:linear-gradient(
-
-    90deg,
-
-    #00F5FF,
-
-    #3B82F6,
-
-    #8B5CF6,
-
-    #FF00FF
-
-    );
-
-    background-size:300%;
-
-    transition:.35s;
-
-    box-shadow:
-
-    0 0 20px cyan,
-
-    0 0 40px rgba(168,85,247,.35);
-
+    font-size:16px;
+    font-weight:600;
+    cursor:pointer;
+    transition:.25s;
 }
 
 .login-btn:hover{
-
-    background-position:right;
-
-    transform:translateY(-4px);
-
-    box-shadow:
-
-    0 0 30px cyan,
-
-    0 0 60px #8B5CF6,
-
-    0 0 90px #FF00FF;
-
-}
-
-.login-btn:active{
-
-    transform:scale(.98);
-
+    background:#1D4ED8;
 }
 
 .login-btn:disabled{
-
     opacity:.7;
-
     cursor:not-allowed;
-
 }
 
-/*=========================================================
-DIVIDER
-=========================================================*/
+/* ============================
+   DIVIDER
+============================ */
 
 .divider{
-
     display:flex;
-
     align-items:center;
-
-    margin:30px 0;
-
+    margin:28px 0;
 }
 
 .divider::before,
-
 .divider::after{
-
     content:"";
-
     flex:1;
-
     height:1px;
-
-    background:rgba(255,255,255,.15);
-
+    background:#e5e7eb;
 }
 
 .divider span{
-
-    padding:0 18px;
-
-    color:#A5B4FC;
-
-    font-size:14px;
-
-    letter-spacing:2px;
-
+    padding:0 15px;
+    color:#9ca3af;
+    font-size:13px;
 }
 
-/*=========================================================
-GOOGLE BUTTON
-=========================================================*/
+/* ============================
+   GOOGLE BUTTON
+============================ */
 
 .google-btn{
-
     width:100%;
-
-    height:60px;
-
-    border-radius:18px;
-
-    border:1px solid rgba(255,255,255,.15);
-
-    background:rgba(255,255,255,.05);
-
-    color:white;
-
+    height:52px;
+    border:1px solid #d1d5db;
+    border-radius:10px;
+    background:white;
     display:flex;
-
     justify-content:center;
-
     align-items:center;
-
-    gap:12px;
-
-    font-size:16px;
-
+    gap:10px;
     cursor:pointer;
-
-    transition:.35s;
-
+    transition:.25s;
 }
 
 .google-btn img{
-
-    width:24px;
-
-    height:24px;
-
+    width:20px;
 }
 
 .google-btn:hover{
-
-    background:rgba(255,255,255,.08);
-
-    border-color:#00F5FF;
-
-    box-shadow:
-
-    0 0 20px cyan,
-
-    0 0 45px rgba(168,85,247,.25);
-
+    background:#f9fafb;
 }
 
-/*=========================================================
-REGISTER
-=========================================================*/
+/* ============================
+   REGISTER
+============================ */
 
 .register{
-
-    margin-top:28px;
-
     text-align:center;
-
-    color:#CBD5E1;
-
-    font-size:15px;
-
+    margin-top:25px;
+    color:#6b7280;
 }
 
 .register a{
-
-    color:#00F5FF;
-
-    font-weight:700;
-
+    color:#2563EB;
     text-decoration:none;
-
-    transition:.3s;
-
+    font-weight:600;
 }
 
 .register a:hover{
-
-    color:#FF00FF;
-
+    text-decoration:underline;
 }
 
-/*=========================================================
-FOOTER
-=========================================================*/
+/* ============================
+   ERROR
+============================ */
 
-.footer{
-
-    margin-top:35px;
-
-    text-align:center;
-
-    display:flex;
-
-    justify-content:center;
-
-    align-items:center;
-
-    gap:10px;
-
-    color:#94A3B8;
-
-    font-size:14px;
-
+.form-error{
+    display:none;
+    background:#fee2e2;
+    color:#991b1b;
+    border:1px solid #fecaca;
+    border-radius:8px;
+    padding:12px;
+    margin-bottom:20px;
 }
 
-.footer i{
-
-    color:#00F5FF;
-
-    text-shadow:0 0 10px cyan;
-
-}
-
-/*=========================================================
-  InsightIQ - Premium Neon UI
-  PART 3 : Animations, Responsive Design & Final Polish
-=========================================================*/
-
-/*=========================================================
-ANIMATIONS
-=========================================================*/
-
-@keyframes float{
-
-    0%{
-        transform:translateY(0px) translateX(0px);
-    }
-
-    25%{
-        transform:translateY(-25px) translateX(20px);
-    }
-
-    50%{
-        transform:translateY(15px) translateX(-20px);
-    }
-
-    75%{
-        transform:translateY(-15px) translateX(10px);
-    }
-
-    100%{
-        transform:translateY(0px) translateX(0px);
-    }
-
-}
-
-@keyframes pulse{
-
-    0%{
-
-        transform:scale(1);
-
-        box-shadow:
-        0 0 25px cyan,
-        0 0 45px #8B5CF6;
-
-    }
-
-    50%{
-
-        transform:scale(1.08);
-
-        box-shadow:
-        0 0 45px cyan,
-        0 0 90px #FF00FF;
-
-    }
-
-    100%{
-
-        transform:scale(1);
-
-        box-shadow:
-        0 0 25px cyan,
-        0 0 45px #8B5CF6;
-
-    }
-
-}
-
-@keyframes gradientMove{
-
-    0%{
-        background-position:0%;
-    }
-
-    100%{
-        background-position:200%;
-    }
-
-}
-
-@keyframes borderFlow{
-
-    0%{
-        background-position:0%;
-    }
-
-    100%{
-        background-position:400%;
-    }
-
-}
-
-@keyframes fadeUp{
-
-    from{
-
-        opacity:0;
-
-        transform:translateY(50px);
-
-    }
-
-    to{
-
-        opacity:1;
-
-        transform:translateY(0);
-
-    }
-
-}
-
-.login-card{
-
-    animation:fadeUp .9s ease;
-
-}
-
-.feature-card{
-
-    animation:fadeUp .8s ease;
-
-}
-
-.feature-card:nth-child(2){
-
-    animation-delay:.2s;
-
-}
-
-.feature-card:nth-child(3){
-
-    animation-delay:.4s;
-
-}
-
-.feature-card:nth-child(4){
-
-    animation-delay:.6s;
-
-}
-
-/*=========================================================
-HOVER EFFECTS
-=========================================================*/
-
-.feature-card:hover i{
-
-    transform:rotate(10deg) scale(1.12);
-
-    transition:.4s;
-
-}
-
-.logo:hover{
-
-    transform:rotate(8deg) scale(1.08);
-
-    transition:.4s;
-
-}
-
-.stat{
-
-    transition:.35s;
-
-}
-
-.stat:hover{
-
-    transform:translateY(-8px);
-
-}
-
-.stat:hover h3{
-
+/* ============================
+   TOAST
+============================ */
+
+.toast{
+    position:fixed;
+    top:25px;
+    right:25px;
+    background:#111827;
     color:white;
-
-    text-shadow:
-
-    0 0 20px cyan,
-
-    0 0 40px #FF00FF;
-
+    padding:14px 22px;
+    border-radius:10px;
+    opacity:0;
+    transform:translateY(-20px);
+    transition:.3s;
+    z-index:999;
 }
 
-.login-btn:active{
-
-    transform:scale(.97);
-
+.toast.show{
+    opacity:1;
+    transform:translateY(0);
 }
 
-.google-btn:active{
+/* ============================
+   RESPONSIVE
+============================ */
 
-    transform:scale(.97);
-
-}
-
-.input-field input:hover{
-
-    transform:translateY(-2px);
-
-}
-
-.input-field input:focus{
-
-    transform:scale(1.02);
-
-}
-
-/*=========================================================
-SCROLLBAR
-=========================================================*/
-
-::-webkit-scrollbar{
-
-    width:10px;
-
-}
-
-::-webkit-scrollbar-track{
-
-    background:#081426;
-
-}
-
-::-webkit-scrollbar-thumb{
-
-    background:linear-gradient(
-
-    #00F5FF,
-
-    #8B5CF6,
-
-    #FF00FF
-
-    );
-
-    border-radius:30px;
-
-}
-
-::-webkit-scrollbar-thumb:hover{
-
-    background:#00F5FF;
-
-}
-
-/*=========================================================
-TEXT SELECTION
-=========================================================*/
-
-::selection{
-
-    background:#00F5FF;
-
-    color:#050816;
-
-}
-
-/*=========================================================
-AUTOFILL FIX
-=========================================================*/
-
-input:-webkit-autofill,
-input:-webkit-autofill:hover,
-input:-webkit-autofill:focus{
-
-    -webkit-text-fill-color:white;
-
-    transition:background-color 9999s ease-in-out 0s;
-
-}
-
-/*=========================================================
-RESPONSIVE
-=========================================================*/
-
-@media(max-width:1400px){
+@media(max-width:1000px){
 
     .container{
-
-        width:96%;
-
-    }
-
-}
-
-@media(max-width:1200px){
-
-    .left-panel h2{
-
-        font-size:60px;
-
-        line-height:68px;
-
-    }
-
-    .brand h1{
-
-        font-size:64px;
-
-    }
-
-    .description{
-
-        font-size:19px;
-
-    }
-
-}
-
-@media(max-width:1024px){
-
-    body{
-
-        overflow:auto;
-
-        padding:25px;
-
-    }
-
-    .container{
-
         flex-direction:column;
+    }
 
-        height:auto;
-
-        min-height:100vh;
-
+    .left-panel,
+    .right-panel{
+        width:100%;
     }
 
     .left-panel{
-
-        text-align:center;
-
-        align-items:center;
-
-        padding:50px;
-
+        padding:50px 35px;
     }
 
-    .description{
-
-        max-width:100%;
-
+    .hero h2{
+        font-size:36px;
     }
 
-    .stats{
-
-        justify-content:center;
-
-        flex-wrap:wrap;
-
+    .feature-list{
+        grid-template-columns:1fr;
     }
 
     .right-panel{
-
-        padding:40px;
-
-    }
-
-}
-
-@media(max-width:768px){
-
-    .left-panel{
-
-        padding:35px;
-
-    }
-
-    .brand h1{
-
-        font-size:52px;
-
-    }
-
-    .left-panel h2{
-
-        font-size:46px;
-
-        line-height:54px;
-
-    }
-
-    .description{
-
-        font-size:16px;
-
-        line-height:30px;
-
-    }
-
-    .feature-card{
-
-        padding:18px;
-
-    }
-
-    .feature-card h4{
-
-        font-size:20px;
-
-    }
-
-    .login-card{
-
-        padding:35px;
-
-    }
-
-    .login-header h2{
-
-        font-size:36px;
-
+        padding:40px 20px;
     }
 
 }
 
 @media(max-width:600px){
 
-    body{
-
-        padding:15px;
-
-    }
-
-    .container{
-
-        border-radius:20px;
-
-    }
-
-    .logo{
-
-        width:90px;
-
-        height:90px;
-
-    }
-
-    .logo i{
-
-        font-size:42px;
-
-    }
-
-    .brand h1{
-
-        font-size:42px;
-
-    }
-
-    .left-panel h2{
-
-        font-size:38px;
-
-        line-height:45px;
-
-    }
-
-    .description{
-
-        font-size:15px;
-
-    }
-
-    .feature-card{
-
+    .brand{
         flex-direction:column;
-
         text-align:center;
-
     }
 
-    .stats{
-
-        gap:20px;
-
+    .hero h2{
+        font-size:30px;
     }
 
     .login-card{
-
-        padding:28px;
-
-    }
-
-    .options{
-
-        flex-direction:column;
-
-        align-items:flex-start;
-
-        gap:15px;
-
+        padding:30px;
     }
 
 }
-
-@media(max-width:420px){
-
-    .brand h1{
-
-        font-size:34px;
-
-    }
-
-    .left-panel h2{
-
-        font-size:30px;
-
-        line-height:38px;
-
-    }
-
-    .description{
-
-        font-size:14px;
-
-        line-height:25px;
-
-    }
-
-    .login-card{
-
-        padding:22px;
-
-    }
-
-    .login-header h2{
-
-        font-size:30px;
-
-    }
-
-    .input-field input{
-
-        height:55px;
-
-        font-size:14px;
-
-    }
-
-    .login-btn{
-
-        height:55px;
-
-        font-size:16px;
-
-    }
-
-    .google-btn{
-
-        height:55px;
-
-        font-size:15px;
-
-    }
-
-}
-
-/*=========================================================
-OPTIONAL GLASS OVERLAY
-=========================================================*/
-
-.login-card:hover{
-
-    transform:translateY(-5px);
-
-    transition:.4s;
-
-    box-shadow:
-
-    0 0 35px rgba(0,255,255,.35),
-
-    0 0 70px rgba(168,85,247,.30),
-
-    0 0 100px rgba(255,0,255,.20);
-
-}
-
-/*=========================================================
-END
-=========================================================*/

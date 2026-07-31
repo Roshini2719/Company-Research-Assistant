@@ -1,0 +1,15 @@
+/* ============================================================
+   InsightIQ Company Styles
+   Core styling is imported from app.css. 
+   Custom styles specific to company pages can be declared below.
+   ============================================================ */
+
+.company-logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--blue-glow);
+    color: var(--blue-light);
+    border-radius: 12px;
+    font-weight: 700;
+}
