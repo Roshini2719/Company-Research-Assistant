@@ -579,7 +579,7 @@ a:hover {
 /* ---------- Synthesis Dashboard ---------- */
 .synth-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, 1fr);
     gap: 18px;
     margin-top: 18px;
 }
@@ -1603,6 +1603,140 @@ a:hover {
 .plan-row, .synth-panel, .stat-card, .card {
     animation: slideInUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
+
+/* ---------- Dashboard Hero & Integrated Search ---------- */
+.dashboard-hero {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 32px;
+    margin-bottom: 28px;
+    background: linear-gradient(135deg, rgba(31, 41, 55, 0.25), rgba(17, 24, 39, 0.45));
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 32px;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    box-shadow: var(--shadow);
+    animation: slideInUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.hero-left {
+    flex: 1;
+}
+
+.hero-left h1 {
+    font-family: var(--font-title);
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    color: #fff;
+    margin-bottom: 6px;
+}
+
+.hero-left p {
+    color: var(--muted);
+    font-size: 14.5px;
+    line-height: 1.5;
+}
+
+.hero-right {
+    flex: 0 0 380px;
+}
+
+.quick-search-box {
+    display: flex;
+    align-items: center;
+    background: rgba(8, 12, 22, 0.6);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 6px 6px 6px 16px;
+    gap: 12px;
+    transition: all 0.25s ease;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+}
+
+.quick-search-box:focus-within {
+    border-color: var(--border-focus);
+    box-shadow: 0 0 20px rgba(99, 102, 241, 0.15), var(--shadow-glow);
+    background: rgba(8, 12, 22, 0.85);
+}
+
+.quick-search-box .search-icon {
+    font-size: 16px;
+    color: var(--blue-2);
+}
+
+.quick-search-box input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+}
+
+.quick-search-box input::placeholder {
+    color: rgba(255, 255, 255, 0.3);
+}
+
+.quick-search-box .search-btn {
+    background: linear-gradient(135deg, var(--blue), var(--indigo));
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 8px 16px;
+    font-weight: 600;
+    font-size: 13.5px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.quick-search-box .search-btn:hover {
+    filter: brightness(1.15);
+    transform: translateY(-0.5px);
+}
+
+/* ---------- Responsive Dashboard Grid ---------- */
+.dash-grid {
+    display: grid;
+    grid-template-columns: 290px 1fr 310px;
+    gap: 24px;
+    align-items: start;
+    margin-top: 24px;
+}
+
+@media (max-width: 1400px) {
+    .dash-grid {
+        grid-template-columns: 270px 1fr;
+    }
+    .dash-grid > div:last-child {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 1024px) {
+    .dashboard-hero {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 20px;
+        padding: 24px;
+    }
+    .hero-right {
+        flex: 1;
+    }
+    .dash-grid {
+        grid-template-columns: 1fr;
+    }
+    .dash-grid > div {
+        grid-column: 1 / -1;
+    }
+}
+
 
 /* ============================================================
    COLLAPSIBLE SIDEBAR & DYNAMIC LAYOUTS

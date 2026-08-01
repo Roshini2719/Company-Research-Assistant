@@ -49,7 +49,7 @@ function setSession(token, user) {
 }
 
 function requireAuth() {
-    if (!getToken()) window.location.href = "login.html";
+    if (!getToken()) window.location.href = "../index.html";
 }
 
 function logout() {
@@ -98,7 +98,7 @@ function injectSidebar() {
 
     const user = getUser();
     if (!user) {
-        window.location.href = "login.html";
+        window.location.href = "../index.html";
         return;
     }
 

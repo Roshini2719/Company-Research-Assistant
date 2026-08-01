@@ -38,9 +38,18 @@
 
     <div class="container-app">
 
-        <div class="page-title">
-            <h1>Welcome Back <span id="greetName">👋</span></h1>
-            <p>Real-time synthesis of your account plans across market analysis, competitor landscape, and SWOT.</p>
+        <div class="dashboard-hero">
+            <div class="hero-left">
+                <h1>Welcome Back <span id="greetName">👋</span></h1>
+                <p>Real-time synthesis of your account plans across market analysis, competitor landscape, and SWOT.</p>
+            </div>
+            <div class="hero-right">
+                <div class="quick-search-box">
+                    <i class="fa-solid fa-robot search-icon"></i>
+                    <input type="text" id="quickResearch" placeholder="Research company (e.g. Snowflake)..." onkeydown="if(event.key === 'Enter') quickResearch()">
+                    <button class="search-btn" onclick="quickResearch()">Research</button>
+                </div>
+            </div>
         </div>
 
         <div class="alert-banner" id="clarifyBanner" style="display:none;">
@@ -70,16 +79,7 @@
             </div>
         </div>
 
-        <div class="card" style="margin-bottom:20px;">
-            <div class="card-title"><span>Start a new research session</span></div>
-            <div style="display:flex; gap:10px; flex-wrap:wrap;">
-                <input type="text" id="quickResearch" placeholder="e.g. Generate an account plan for Snowflake"
-                    style="flex:1; background:var(--bg-2); border:1px solid var(--border); border-radius:12px; padding:12px 16px; color:var(--text); font-family:inherit; font-size:14px; outline:none;">
-                <button class="btn" onclick="quickResearch()"><i class="fa-solid fa-robot"></i> Research</button>
-            </div>
-        </div>
-
-        <div style="display:grid; grid-template-columns: 310px 1fr 330px; gap:20px;" class="dash-grid">
+        <div class="dash-grid">
             <!-- Left Panel: Recent Plans -->
             <div>
                 <div class="card">
