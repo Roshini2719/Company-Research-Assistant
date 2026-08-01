@@ -61,6 +61,7 @@ function renderHero() {
             <div class="hero-actions">
                 <button class="btn ghost small" onclick="exportMarkdown()"><i class="fa-solid fa-file-lines"></i> Export MD</button>
                 <button class="btn ghost small" onclick="exportJson()"><i class="fa-solid fa-braces"></i> Export JSON</button>
+                <button class="btn small green" onclick="syncToCrm()"><i class="fa-solid fa-arrows-rotate"></i> Sync CRM</button>
                 ${p.can_edit ? `
                     ${p.status !== "finalized" ? `<button class="btn green small" onclick="finalizePlan()"><i class="fa-solid fa-check-double"></i> Finalize</button>` : ""}
                     <button class="btn red small" onclick="deletePlan()"><i class="fa-solid fa-trash"></i> Delete</button>

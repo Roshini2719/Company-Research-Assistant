@@ -332,5 +332,64 @@ EXECUTE FUNCTION update_updated_at_column();
 
 
 -- ============================================================
+-- v2 EXTENSIONS
+-- ============================================================
+
+-- Workspace OAuth and CRM configurations (mock integrations)
+ALTER TABLE workspaces ADD COLUMN IF NOT EXISTS pbi_client_id TEXT;
+ALTER TABLE workspaces ADD COLUMN IF NOT EXISTS pbi_workspace_id TEXT;
+ALTER TABLE workspaces ADD COLUMN IF NOT EXISTS crm_client_id TEXT;
+ALTER TABLE workspaces ADD COLUMN IF NOT EXISTS crm_instance_url TEXT;
+ALTER TABLE workspaces ADD COLUMN IF NOT EXISTS crm_type TEXT; -- 'salesforce' or 'hubspot'
+
+-- Account Signals & Trigger Tracking
+CREATE TABLE IF NOT EXISTS signals (
+    id SERIAL PRIMARY KEY,
+    plan_id INTEGER NOT NULL REFERENCES plans(id) ON DELETE CASCADE,
+    source TEXT NOT NULL,          -- e.g., 'SEC 10-K', 'News Wire', 'CFO Turnover Feed'
+    type TEXT NOT NULL,            -- e.g., 'executive_turnover', 'sec_filing', 'funding', 'tech_change'
+    title TEXT NOT NULL,
+    description TEXT NOT NULL,
+    date_detected TIMESTAMPTZ NOT NULL DEFAULT now(),
+    status TEXT NOT NULL DEFAULT 'unread' -- 'unread', 'read', 'dismissed'
+);
+
+CREATE INDEX IF NOT EXISTS idx_signals_plan
+ON signals(plan_id);
+
+-- Visual Buying Committee & Relationship Mapper
+CREATE TABLE IF NOT EXISTS buying_committee (
+    id SERIAL PRIMARY KEY,
+    plan_id INTEGER NOT NULL REFERENCES plans(id) ON DELETE CASCADE,
+    name TEXT NOT NULL,
+    role TEXT NOT NULL,            -- e.g., 'CFO', 'VP of Engineering', 'Director of IT'
+    category TEXT NOT NULL,        -- 'champion', 'economic_buyer', 'blocker', 'end_user'
+    influence_level TEXT NOT NULL, -- 'High', 'Medium', 'Low'
+    sentiment TEXT NOT NULL,       -- 'Positive', 'Neutral', 'Negative'
+    crm_contact_id TEXT,
+    warm_path TEXT,                -- e.g., 'Ray Rep -> Maya Manager -> Former Colleague'
+    parent_id INTEGER REFERENCES buying_committee(id) ON DELETE SET NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_buying_committee_plan
+ON buying_committee(plan_id);
+
+-- AI Pitch & Executive Roleplay Sandbox Sessions
+CREATE TABLE IF NOT EXISTS roleplay_sessions (
+    id SERIAL PRIMARY KEY,
+    plan_id INTEGER NOT NULL REFERENCES plans(id) ON DELETE CASCADE,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    persona_name TEXT NOT NULL,
+    persona_role TEXT NOT NULL,    -- e.g., 'CEO', 'CFO', 'CTO'
+    transcript JSONB NOT NULL DEFAULT '[]'::jsonb,
+    feedback JSONB NOT NULL DEFAULT '{}'::jsonb,
+    score INTEGER NOT NULL DEFAULT 0,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_roleplay_sessions_plan
+ON roleplay_sessions(plan_id);
+
+-- ============================================================
 -- END OF SCHEMA
 -- ============================================================

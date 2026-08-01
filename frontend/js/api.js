@@ -100,6 +100,7 @@ function injectSidebar() {
     const isDash = path.includes("dashboard.html");
     const isChat = path.includes("chat.html");
     const isHist = path.includes("history.html") || path.includes("company.html");
+    const isSandbox = path.includes("pitch_sandbox.html");
 
     const sidebarHtml = `
         <div class="sidebar" id="appSidebar">
@@ -125,9 +126,17 @@ function injectSidebar() {
                     <i class="fa-solid fa-robot"></i>
                     <span>Research Assistant</span>
                 </a>
-                <a href="history.html" class="sidebar-link ${isHist ? "active" : ""}">
+                <a href="pitch_sandbox.html" class="sidebar-link ${isSandbox ? "active" : ""}">
+                    <i class="fa-solid fa-microphone-lines"></i>
+                    <span>Pitch Sandbox</span>
+                </a>
+                <a href="history.html" class="sidebar-link ${isHist && !path.includes("company.html") ? "active" : ""}">
                     <i class="fa-solid fa-clock-rotate-left"></i>
                     <span>History</span>
+                </a>
+                <a href="#" class="sidebar-link" onclick="openConnectionsModal(); return false;">
+                    <i class="fa-solid fa-plug"></i>
+                    <span>Connections</span>
                 </a>
             </div>
 
@@ -184,7 +193,163 @@ function injectSidebar() {
     if (topnav) {
         topnav.style.display = "none";
     }
+
+    // Inject global Connections Modal HTML
+    const connModalHtml = `
+        <div class="modal-backdrop" id="globalConnModal" style="display:none;">
+            <div class="modal" style="max-width:540px; text-align:left;">
+                <div class="modal-icon" style="background:rgba(99,102,241,0.1); color:var(--blue-2); margin:0 0 16px;"><i class="fa-solid fa-plug"></i></div>
+                <h2 style="font-family:var(--font-title); font-size:20px; color:#fff; margin-bottom:6px;">Integrations & OAuth Settings</h2>
+                <p class="muted" style="font-size:13px; margin-bottom:20px;">Configure third-party service connections for CRM write-back and visual Power BI Embedded reporting.</p>
+                
+                <div style="display:flex; flex-direction:column; gap:16px; margin-bottom:24px;">
+                    <!-- CRM Section -->
+                    <div style="background:rgba(255,255,255,0.015); border:1px solid var(--border); padding:16px; border-radius:12px;">
+                        <h4 style="font-size:13.5px; color:#fff; display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                            <span><i class="fa-solid fa-database" style="color:var(--green); margin-right:6px;"></i>CRM Integration</span>
+                            <span id="crmStatusBadge" class="badge archived">Disconnected</span>
+                        </h4>
+                        <div class="field" style="margin-bottom:10px;">
+                            <label style="font-size:11.5px; margin-bottom:4px; display:block; color:var(--muted);">CRM Provider</label>
+                            <select id="connCrmType" style="width:100%; background:var(--bg-2); border:1px solid var(--border); border-radius:8px; padding:8px 12px; color:#fff; outline:none; font-size:13px;">
+                                <option value="salesforce">Salesforce Connected App</option>
+                                <option value="hubspot">HubSpot Private App</option>
+                            </select>
+                        </div>
+                        <div class="field" style="margin-bottom:10px;">
+                            <label style="font-size:11.5px; margin-bottom:4px; display:block; color:var(--muted);">Instance / Portal URL</label>
+                            <input type="text" id="connCrmUrl" placeholder="https://na102.salesforce.com" style="width:100%; background:var(--bg-2); border:1px solid var(--border); border-radius:8px; padding:8px 12px; color:#fff; outline:none; font-size:13px;">
+                        </div>
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                            <div class="field">
+                                <label style="font-size:11.5px; margin-bottom:4px; display:block; color:var(--muted);">Client / App ID</label>
+                                <input type="text" id="connCrmClientId" placeholder="OAuth client ID" style="width:100%; background:var(--bg-2); border:1px solid var(--border); border-radius:8px; padding:8px 12px; color:#fff; outline:none; font-size:13px;">
+                            </div>
+                            <div class="field">
+                                <label style="font-size:11.5px; margin-bottom:4px; display:block; color:var(--muted);">Client Secret</label>
+                                <input type="password" id="connCrmSecret" placeholder="••••••••••••" style="width:100%; background:var(--bg-2); border:1px solid var(--border); border-radius:8px; padding:8px 12px; color:#fff; outline:none; font-size:13px;">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Power BI Section -->
+                    <div style="background:rgba(255,255,255,0.015); border:1px solid var(--border); padding:16px; border-radius:12px;">
+                        <h4 style="font-size:13.5px; color:#fff; display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                            <span><i class="fa-solid fa-chart-simple" style="color:var(--blue-2); margin-right:6px;"></i>Power BI Embedded</span>
+                            <span id="pbiStatusBadge" class="badge archived">Disconnected</span>
+                        </h4>
+                        <div class="field" style="margin-bottom:10px;">
+                            <label style="font-size:11.5px; margin-bottom:4px; display:block; color:var(--muted);">Target Workspace ID</label>
+                            <input type="text" id="connPbiWorkspace" placeholder="Power BI Workspace UUID" style="width:100%; background:var(--bg-2); border:1px solid var(--border); border-radius:8px; padding:8px 12px; color:#fff; outline:none; font-size:13px;">
+                        </div>
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                            <div class="field">
+                                <label style="font-size:11.5px; margin-bottom:4px; display:block; color:var(--muted);">Service Principal ID</label>
+                                <input type="text" id="connPbiClientId" placeholder="Application Client ID" style="width:100%; background:var(--bg-2); border:1px solid var(--border); border-radius:8px; padding:8px 12px; color:#fff; outline:none; font-size:13px;">
+                            </div>
+                            <div class="field">
+                                <label style="font-size:11.5px; margin-bottom:4px; display:block; color:var(--muted);">Service Secret</label>
+                                <input type="password" id="connPbiSecret" placeholder="••••••••••••" style="width:100%; background:var(--bg-2); border:1px solid var(--border); border-radius:8px; padding:8px 12px; color:#fff; outline:none; font-size:13px;">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display:flex; gap:12px; justify-content:flex-end;">
+                    <button class="btn ghost small" onclick="closeConnectionsModal()">Cancel</button>
+                    <button class="btn small" onclick="saveConnectionsModal()"><i class="fa-solid fa-floppy-disk"></i> Save & Connect</button>
+                </div>
+            </div>
+        </div>
+    `;
+    document.body.insertAdjacentHTML("beforeend", connModalHtml);
 }
+
+// Global modal control functions
+window.openConnectionsModal = async function() {
+    const modal = document.getElementById("globalConnModal");
+    if (!modal) return;
+    
+    modal.style.display = "flex";
+    modal.classList.add("show");
+    
+    try {
+        const res = await api("/crm/connections");
+        if (res.success && res.connections) {
+            const { crm, powerbi } = res.connections;
+            
+            // CRM Fields
+            document.getElementById("connCrmType").value = crm.type;
+            document.getElementById("connCrmUrl").value = crm.instance_url;
+            document.getElementById("connCrmClientId").value = crm.client_id;
+            document.getElementById("connCrmSecret").value = crm.connected ? "••••••••••••" : "";
+            
+            const crmBadge = document.getElementById("crmStatusBadge");
+            crmBadge.textContent = crm.connected ? "Connected" : "Disconnected";
+            crmBadge.className = crm.connected ? "badge finalized" : "badge archived";
+            
+            // Power BI Fields
+            document.getElementById("connPbiWorkspace").value = powerbi.workspace_id;
+            document.getElementById("connPbiClientId").value = powerbi.client_id;
+            document.getElementById("connPbiSecret").value = powerbi.connected ? "••••••••••••" : "";
+            
+            const pbiBadge = document.getElementById("pbiStatusBadge");
+            pbiBadge.textContent = powerbi.connected ? "Connected" : "Disconnected";
+            pbiBadge.className = powerbi.connected ? "badge finalized" : "badge archived";
+        }
+    } catch (err) {
+        console.error("Error loading connections:", err);
+    }
+};
+
+window.closeConnectionsModal = function() {
+    const modal = document.getElementById("globalConnModal");
+    if (modal) {
+        modal.style.display = "none";
+        modal.classList.remove("show");
+    }
+};
+
+window.saveConnectionsModal = async function() {
+    const crm_type = document.getElementById("connCrmType").value;
+    const crm_instance_url = document.getElementById("connCrmUrl").value.trim();
+    const crm_client_id = document.getElementById("connCrmClientId").value.trim();
+    const crm_client_secret = document.getElementById("connCrmSecret").value.trim();
+    
+    const pbi_workspace_id = document.getElementById("connPbiWorkspace").value.trim();
+    const pbi_client_id = document.getElementById("connPbiClientId").value.trim();
+    const pbi_client_secret = document.getElementById("connPbiSecret").value.trim();
+
+    try {
+        const res = await api("/crm/connections", {
+            method: "POST",
+            body: {
+                crm_type,
+                crm_instance_url,
+                crm_client_id,
+                crm_client_secret: crm_client_secret === "••••••••••••" ? null : crm_client_secret,
+                pbi_workspace_id,
+                pbi_client_id,
+                pbi_client_secret: pbi_client_secret === "••••••••••••" ? null : pbi_client_secret
+            }
+        });
+        
+        if (res.success) {
+            // Trigger toast if defined in the page context, or alert
+            if (typeof toast === "function") {
+                toast("Connections configured successfully!");
+            } else {
+                alert("Connections configured successfully!");
+            }
+            closeConnectionsModal();
+            // Reload context if page has refresh
+            if (typeof refresh === "function") refresh();
+            else if (typeof loadPlan === "function") loadPlan();
+        }
+    } catch (err) {
+        alert("Failed to save credentials: " + err.message);
+    }
+};
 
 function toggleSidebar() {
     const sidebar = document.getElementById("appSidebar");

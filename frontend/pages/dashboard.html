@@ -79,7 +79,8 @@
             </div>
         </div>
 
-        <div style="display:grid; grid-template-columns: 360px 1fr; gap:20px;" class="dash-grid">
+        <div style="display:grid; grid-template-columns: 310px 1fr 330px; gap:20px;" class="dash-grid">
+            <!-- Left Panel: Recent Plans -->
             <div>
                 <div class="card">
                     <div class="card-title">
@@ -90,15 +91,38 @@
                 </div>
             </div>
 
+            <!-- Center Panel: Live Synthesis (Strategy / Buying Committee) -->
             <div>
                 <div class="card">
-                    <div class="card-title">
-                        <span><i class="fa-solid fa-chart-pie" style="color:var(--blue-2); margin-right:7px;"></i>Live Synthesis</span>
-                        <select id="synthPlanSelect" class="synth-select"></select>
+                    <div class="card-title" style="flex-wrap: wrap; gap: 10px; margin-bottom: 24px;">
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <i class="fa-solid fa-chart-pie" style="color:var(--blue-2);"></i>
+                            <select id="synthPlanSelect" class="synth-select" style="max-width: 160px;"></select>
+                        </div>
+                        <div class="pbi-tabs" style="margin: 0; background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 10px; padding: 3px;">
+                            <button class="pbi-tab active" id="btnTabStrategy" style="padding: 6px 12px; font-size:12.5px;" onclick="switchSynthTab('strategy')">Account Strategy</button>
+                            <button class="pbi-tab" id="btnTabCommittee" style="padding: 6px 12px; font-size:12.5px;" onclick="switchSynthTab('committee')">Buying Committee</button>
+                        </div>
                     </div>
 
                     <div class="synth-grid" id="synthGrid">
                         <div class="empty" style="grid-column:1/-1;">Select a plan to view its synthesized sections.</div>
+                    </div>
+                    
+                    <div id="committeeTabContent" style="display:none;">
+                        <div class="committee-org-chart" id="committeeOrgChart"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Panel: Signals Rail -->
+            <div>
+                <div class="card" style="height: 100%; min-height: 450px;">
+                    <div class="card-title">
+                        <span><i class="fa-solid fa-satellite-dish" style="color:var(--green); margin-right:7px;"></i>"Why Now?" Signals</span>
+                    </div>
+                    <div class="signals-rail-list" id="signalsRailList" style="display:flex; flex-direction:column; gap:12px;">
+                        <div class="empty">Select a plan to load alerts.</div>
                     </div>
                 </div>
             </div>

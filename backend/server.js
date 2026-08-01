@@ -23,6 +23,10 @@ app.use("/api/chat", require("./routes/chat"));
 app.use("/api/company", require("./routes/company"));
 app.use("/api/dashboard", require("./routes/dashboard"));
 app.use("/api/history", require("./routes/history"));
+app.use("/api/signals", require("./routes/signals"));
+app.use("/api/committee", require("./routes/committee"));
+app.use("/api/crm", require("./routes/crm"));
+app.use("/api/roleplay", require("./routes/roleplay"));
 
 app.get("/api/health", (req, res) => {
     res.json({
@@ -49,11 +53,14 @@ const PORT = process.env.PORT || 3000;
         await initSchema();
 
         app.listen(PORT, () => {
-
             console.log("Server running");
             console.log(`http://localhost:${PORT}`);
             console.log(`Login Page -> http://localhost:${PORT}/pages/login.html`);
-
+            if (process.env.GEMINI_API_KEY) {
+                console.log("AI: GEMINI_API_KEY is set");
+            } else {
+                console.log("AI: GEMINI_API_KEY is NOT set — research will use mock data");
+            }
         });
 
     } catch (err) {

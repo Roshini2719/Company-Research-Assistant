@@ -9,52 +9,297 @@ requireAuth();
 const user = getUser();
 const state = { plans: [], selectedPlanId: null, detail: null };
 
+// ---------- Dynamic CSS Stylesheet Injection ----------
+const styleEl = document.createElement("style");
+styleEl.innerHTML = `
+    .synth-layout-split {
+        display: grid;
+        grid-template-columns: 1fr 180px;
+        gap: 16px;
+        align-items: stretch;
+    }
+    @media (max-width: 1100px) {
+        .synth-layout-split {
+            grid-template-columns: 1fr;
+        }
+    }
+    .pbi-embedded-box {
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 14px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        min-height: 150px;
+    }
+    .pbi-embed-header {
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: var(--blue-2);
+        letter-spacing: 0.5px;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        margin-bottom: 8px;
+    }
+    .conf-badge {
+        font-size: 9px;
+        font-weight: 700;
+        padding: 1.5px 5px;
+        border-radius: 4px;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+        margin-left: 6px;
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        cursor: help;
+        vertical-align: middle;
+    }
+    .conf-badge.high-conf { background: rgba(16, 185, 129, 0.12); color: var(--green); border: 1px solid rgba(16, 185, 129, 0.2); }
+    .conf-badge.med-conf { background: rgba(245, 158, 11, 0.12); color: var(--amber); border: 1px solid rgba(245, 158, 11, 0.2); }
+    .conf-badge.low-conf { background: rgba(244, 63, 94, 0.12); color: var(--red); border: 1px solid rgba(244, 63, 94, 0.2); }
+    
+    .pulse-green {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background-color: var(--green);
+        display: inline-block;
+        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+        animation: pulse-green-anim 1.6s infinite;
+    }
+    @keyframes pulse-green-anim {
+        0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+        70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+        100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+    
+    /* Org Chart Styles */
+    .org-tree {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 24px;
+        padding: 10px 0;
+    }
+    .org-level {
+        display: flex;
+        justify-content: center;
+        gap: 16px;
+        flex-wrap: wrap;
+        width: 100%;
+    }
+    .org-card {
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 14px;
+        width: 220px;
+        position: relative;
+        transition: all 0.2s ease;
+        text-align: left;
+    }
+    .org-card:hover {
+        border-color: var(--blue-2);
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-glow);
+    }
+    .org-card h4 {
+        font-family: var(--font-title);
+        font-size: 13.5px;
+        color: #fff;
+        margin-bottom: 2px;
+    }
+    .org-card p {
+        font-size: 11.5px;
+        color: var(--muted);
+        margin: 0;
+        line-height: 1.4;
+    }
+    .org-tag {
+        font-size: 8.5px;
+        font-weight: 700;
+        text-transform: uppercase;
+        padding: 2px 6px;
+        border-radius: 4px;
+        display: inline-block;
+        margin-top: 6px;
+        letter-spacing: 0.3px;
+    }
+    .org-tag.economic_buyer { background: rgba(99, 102, 241, 0.15); color: #a5b4fc; }
+    .org-tag.champion { background: rgba(16, 185, 129, 0.15); color: #34d399; }
+    .org-tag.blocker { background: rgba(244, 63, 94, 0.15); color: #fda4af; }
+    .org-tag.end_user { background: rgba(156, 163, 175, 0.15); color: #d1d5db; }
+    
+    .org-sentiment {
+        position: absolute;
+        top: 14px;
+        right: 14px;
+        font-size: 11px;
+    }
+    .org-sentiment.positive { color: var(--green); }
+    .org-sentiment.neutral { color: var(--amber); }
+    .org-sentiment.negative { color: var(--red); }
+`;
+document.head.appendChild(styleEl);
+
+function renderConfidenceTag(conf) {
+    if (!conf) return "";
+    const lvl = String(conf.level).toLowerCase();
+    const cls = lvl === "high" ? "high-conf" : lvl === "medium" ? "med-conf" : "low-conf";
+    const icon = lvl === "high" ? "fa-circle-check" : lvl === "medium" ? "fa-circle-info" : "fa-triangle-exclamation";
+    return `<span class="conf-badge ${cls}" title="Source: ${esc(conf.source || "System Inference")}"><i class="fa-solid ${icon}"></i> ${esc(conf.level)}</span>`;
+}
+
 const renderers = {
     overview(section) {
         const c = section.content || {};
+        const conf = c.confidence || {};
         return `
-            <div class="kv"><span>Headline</span><span>${esc(c.headline || "-")}</span></div>
-            <div class="kv"><span>Revenue</span><span>${esc(c.revenue || "-")}</span></div>
-            <div class="kv"><span>Employees</span><span>${esc(c.employees || "-")}</span></div>
-            <div class="kv"><span>Founded</span><span>${esc(c.founded || "-")}</span></div>
-            <div class="kv"><span>HQ</span><span>${esc(c.headquarters || "-")}</span></div>
-            <div class="kv"><span>Listed</span><span>${esc(c.ipo || "-")}</span></div>`;
+            <div class="synth-layout-split">
+                <div class="synth-text-column">
+                    <div class="kv"><span>Headline</span><span>${esc(c.headline || "-")} ${renderConfidenceTag(conf.headline)}</span></div>
+                    <div class="kv"><span>Revenue</span><span>${esc(c.revenue || "-")} ${renderConfidenceTag(conf.revenue)}</span></div>
+                    <div class="kv"><span>Employees</span><span>${esc(c.employees || "-")} ${renderConfidenceTag(conf.employees)}</span></div>
+                    <div class="kv"><span>Founded</span><span>${esc(c.founded || "-")} ${renderConfidenceTag(conf.founded)}</span></div>
+                    <div class="kv"><span>HQ</span><span>${esc(c.headquarters || "-")} ${renderConfidenceTag(conf.headquarters)}</span></div>
+                    <div class="kv"><span>Listed</span><span>${esc(c.ipo || "-")} ${renderConfidenceTag(conf.ipo)}</span></div>
+                </div>
+                <div class="synth-chart-column">
+                    <div class="pbi-embedded-box">
+                        <div class="pbi-embed-header"><i class="fa-solid fa-chart-simple"></i> Power BI KPI</div>
+                        <div style="flex:1; display:flex; flex-direction:column; justify-content:center; align-items:center;">
+                            <div style="font-size:18px; font-weight:800; color:#fff; text-align:center;">${esc(c.revenue ? String(c.revenue).split(" ")[0] : "-")}</div>
+                            <div style="font-size:10px; color:var(--green); margin-top:2px;"><i class="fa-solid fa-arrow-trend-up"></i> +12% YoY</div>
+                        </div>
+                        <div style="font-size:9.5px; color:var(--muted); display:flex; align-items:center; gap:4px; justify-content:center;">
+                            <span class="pulse-green"></span> Linked DB
+                        </div>
+                    </div>
+                </div>
+            </div>`;
     },
     market_analysis(section) {
         const c = section.content || {};
+        const conf = c.confidence || {};
+        const tamConf = conf.tam || { level: "Medium", source: "Gartner Research" };
+        
+        // Donut arc calculation
+        const shareVal = 23;
+        const circumference = 2 * Math.PI * 30;
+        const dashOffset = circumference - (shareVal / 100) * circumference;
+
         return `
-            <p style="margin-bottom:10px;">${esc(c.tam || "-")}</p>
-            <ul>${(c.trends || []).map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
-            ${c.position ? `<p style="margin-top:10px;">${esc(c.position)}</p>` : ""}`;
+            <div class="synth-layout-split">
+                <div class="synth-text-column">
+                    <p style="margin-bottom:10px;"><strong>TAM:</strong> ${esc(c.tam || "-")} ${renderConfidenceTag(tamConf)}</p>
+                    <ul>${(c.trends || []).map((t, idx) => `
+                        <li>${esc(t)} ${renderConfidenceTag(conf.trends ? conf.trends[idx] : null)}</li>
+                    `).join("")}</ul>
+                </div>
+                <div class="synth-chart-column">
+                    <div class="pbi-embedded-box" style="align-items:center;">
+                        <div class="pbi-embed-header" style="width:100%;"><i class="fa-solid fa-circle-notch"></i> Market Share</div>
+                        <div style="position:relative; width:80px; height:80px; display:flex; align-items:center; justify-content:center; margin:10px 0;">
+                            <svg width="70" height="70" viewBox="0 0 70 70">
+                                <circle cx="35" cy="35" r="30" stroke="rgba(255,255,255,0.05)" stroke-width="6" fill="none" />
+                                <circle cx="35" cy="35" r="30" stroke="var(--blue-2)" stroke-width="6" fill="none" 
+                                        stroke-dasharray="${circumference}" stroke-dashoffset="${dashOffset}" transform="rotate(-90 35 35)" />
+                            </svg>
+                            <span style="position:absolute; font-size:12.5px; font-weight:800; color:#fff;">${shareVal}%</span>
+                        </div>
+                        <div style="font-size:9.5px; color:var(--muted); text-align:center;">Segment Coverage</div>
+                    </div>
+                </div>
+            </div>`;
     },
     competitor_landscape(section) {
         const c = section.content || {};
+        const conf = c.confidence || {};
         const comps = c.competitors || [];
         if (!comps.length) return '<p class="muted">No competitor data yet.</p>';
-        return comps.map((comp) => {
-            const lvl = String(comp.threat || "").toLowerCase();
-            const cls = lvl.includes("high") ? "high" : lvl.includes("medium") ? "medium" : "low";
-            return `
-                <div class="competitor-item">
-                    <h5>${esc(comp.name)} <span class="threat ${cls}">${esc(comp.threat || "—")}</span></h5>
-                    <p><strong>Strengths:</strong> ${esc(comp.strength || "-")}</p>
-                    <p><strong>Differentiator:</strong> ${esc(comp.differentiator || "-")}</p>
-                </div>`;
-        }).join("");
+        
+        return `
+            <div class="synth-layout-split">
+                <div class="synth-text-column" style="display:flex; flex-direction:column; gap:10px; max-height:280px; overflow-y:auto; padding-right:4px;">
+                    ${comps.map((comp, idx) => {
+                        const lvl = String(comp.threat || "").toLowerCase();
+                        const cls = lvl.includes("high") ? "high" : lvl.includes("medium") ? "medium" : "low";
+                        const compConf = conf.competitors ? conf.competitors[idx] : null;
+                        return `
+                            <div class="competitor-item" style="margin-bottom:0;">
+                                <h5>
+                                    ${esc(comp.name)} ${renderConfidenceTag(compConf)}
+                                    <span class="threat ${cls}">${esc(comp.threat || "—")}</span>
+                                </h5>
+                                <p style="margin-top:4px;"><strong>Strength:</strong> ${esc(comp.strength || "-")}</p>
+                                <p><strong>Differentiator:</strong> ${esc(comp.differentiator || "-")}</p>
+                            </div>`;
+                    }).join("")}
+                </div>
+                <div class="synth-chart-column">
+                    <div class="pbi-embedded-box">
+                        <div class="pbi-embed-header"><i class="fa-solid fa-chart-bar"></i> Threat Levels</div>
+                        <div style="display:flex; flex-direction:column; gap:8px; margin: 10px 0;">
+                            ${comps.slice(0, 3).map(comp => {
+                                const val = comp.threat.toLowerCase().includes("high") ? 85 : comp.threat.toLowerCase().includes("medium") ? 55 : 25;
+                                return `
+                                    <div style="font-size:10px; color:#fff; width:100%;">
+                                        <div style="display:flex; justify-content:space-between; margin-bottom:2px;">
+                                            <span>${esc(comp.name.substring(0, 10))}...</span>
+                                            <span>${val}%</span>
+                                        </div>
+                                        <div style="background:rgba(255,255,255,0.06); height:4px; border-radius:2px; width:100%;">
+                                            <div style="background:var(--blue-2); height:100%; border-radius:2px; width:${val}%;"></div>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join("")}
+                        </div>
+                        <div style="font-size:9.5px; color:var(--muted); text-align:center;">Threat Index</div>
+                    </div>
+                </div>
+            </div>`;
     },
     swot(section) {
         const c = section.content || {};
+        const conf = c.confidence || {};
         const cells = [
-            ["s", "Strengths", c.strengths],
-            ["w", "Weaknesses", c.weaknesses],
-            ["o", "Opportunities", c.opportunities],
-            ["t", "Threats", c.threats],
+            ["s", "Strengths", c.strengths, conf.strengths],
+            ["w", "Weaknesses", c.weaknesses, conf.weaknesses],
+            ["o", "Opportunities", c.opportunities, conf.opportunities],
+            ["t", "Threats", c.threats, conf.threats],
         ];
-        return `<div class="swot-grid">${cells.map(([cls, title, items]) => `
-            <div class="swot-cell ${cls}">
-                <h5><i class="fa-solid fa-${cls === "s" ? "arrow-up" : cls === "w" ? "arrow-down" : cls === "o" ? "lightbulb" : "shield"}"></i> ${title}</h5>
-                <ul>${(items || []).map((i) => `<li>${esc(i)}</li>`).join("")}</ul>
-            </div>`).join("")}</div>`;
+        
+        return `
+            <div class="synth-layout-split">
+                <div class="synth-text-column">
+                    <div class="swot-grid">
+                        ${cells.map(([cls, title, items, itemConf]) => `
+                            <div class="swot-cell ${cls}">
+                                <h5><i class="fa-solid fa-${cls === "s" ? "arrow-up" : cls === "w" ? "arrow-down" : cls === "o" ? "lightbulb" : "shield"}"></i> ${title}</h5>
+                                <ul>${(items || []).map((i, idx) => `
+                                    <li>${esc(i)} ${renderConfidenceTag(itemConf ? itemConf[idx] : null)}</li>
+                                `).join("")}</ul>
+                            </div>`).join("")}
+                    </div>
+                </div>
+                <div class="synth-chart-column">
+                    <div class="pbi-embedded-box" style="align-items:center;">
+                        <div class="pbi-embed-header" style="width:100%;"><i class="fa-solid fa-gauge"></i> Deal-Risk Score</div>
+                        <div style="text-align:center; margin:14px 0;">
+                            <div style="font-size:32px; font-weight:800; color:var(--green);">24</div>
+                            <div style="font-size:10px; color:var(--muted); margin-top:2px;">Risk Rating: Low</div>
+                        </div>
+                        <div style="background:rgba(16,185,129,0.1); border:1px solid rgba(16,185,129,0.3); border-radius:6px; padding:4px 8px; font-size:10px; color:var(--green); text-align:center;">
+                            High Renewal Match
+                        </div>
+                    </div>
+                </div>
+            </div>`;
     },
 };
 
@@ -171,10 +416,346 @@ async function loadDetail() {
         renderSynth();
         renderRbacPanel();
         renderPbiDashboard();
+        
+        // v2 loads
+        await loadSignals();
+        await loadCommittee();
     } catch (err) {
         console.error(err);
     }
 }
+
+// ---------- Live Synthesis Tab Switcher ----------
+state.activeSynthTab = "strategy";
+
+window.switchSynthTab = function(tab) {
+    state.activeSynthTab = tab;
+    
+    const btnStrategy = document.getElementById("btnTabStrategy");
+    const btnCommittee = document.getElementById("btnTabCommittee");
+    const synthGrid = document.getElementById("synthGrid");
+    const committeeTab = document.getElementById("committeeTabContent");
+    
+    if (tab === "strategy") {
+        btnStrategy.classList.add("active");
+        btnCommittee.classList.remove("active");
+        synthGrid.style.display = "grid";
+        committeeTab.style.display = "none";
+    } else {
+        btnStrategy.classList.remove("active");
+        btnCommittee.classList.add("active");
+        synthGrid.style.display = "none";
+        committeeTab.style.display = "block";
+        renderCommitteeOrgChart();
+    }
+};
+
+// ---------- Signals Rail Implementation ----------
+async function loadSignals() {
+    if (!state.selectedPlanId) return;
+    try {
+        const res = await api(`/signals?plan_id=${state.selectedPlanId}`);
+        if (res.success) {
+            state.signals = res.signals;
+            renderSignalsRail();
+        }
+    } catch (err) {
+        console.error("Error loading signals:", err);
+    }
+}
+
+function renderSignalsRail() {
+    const container = document.getElementById("signalsRailList");
+    if (!container) return;
+    
+    const signals = state.signals || [];
+    if (signals.length === 0) {
+        container.innerHTML = `
+            <div class="empty" style="padding: 30px 0;">
+                <i class="fa-solid fa-square-rss" style="font-size:24px; color:var(--muted); margin-bottom:8px;"></i>
+                <p class="muted" style="font-size:12.5px; margin:0;">No active alerts for this plan.</p>
+            </div>`;
+        return;
+    }
+    
+    container.innerHTML = signals.map(sig => {
+        let icon = "fa-satellite-dish";
+        if (sig.type === "executive_turnover") icon = "fa-user-minus";
+        else if (sig.type === "tech_change") icon = "fa-microchip";
+        else if (sig.type === "funding") icon = "fa-circle-dollar-to-slot";
+        
+        return `
+            <div class="card" style="background:rgba(255,255,255,0.015); border-color:var(--border); padding:14px; margin-bottom:0; display:flex; flex-direction:column; gap:8px;">
+                <div style="display:flex; justify-content:space-between; align-items:start;">
+                    <span class="badge" style="background:rgba(255,255,255,0.04); border:1px solid var(--border); color:var(--text); text-transform:none; font-size:10px; padding:2px 8px;">
+                        <i class="fa-solid ${icon}" style="color:var(--green); margin-right:4px;"></i> ${esc(sig.source)}
+                    </span>
+                    <span style="font-size:10px; color:var(--muted);">${timeAgo(sig.date_detected)}</span>
+                </div>
+                <h4 style="font-size:13px; color:#fff; font-family:var(--font-title); margin:0;">${esc(sig.title)}</h4>
+                <p class="muted" style="font-size:11.5px; line-height:1.4; margin:0;">${esc(sig.description)}</p>
+                
+                <div style="display:flex; gap:8px; margin-top:6px; justify-content:flex-end;">
+                    <button class="btn ghost small" style="padding:4px 8px; font-size:10px; border-radius:6px;" onclick="dismissSignal(${sig.id})">
+                        <i class="fa-solid fa-eye-slash"></i> Dismiss
+                    </button>
+                    <button class="btn small green" style="padding:4px 8px; font-size:10px; border-radius:6px;" onclick="promoteSignal(${sig.id})">
+                        <i class="fa-solid fa-plus"></i> Fold Plan
+                    </button>
+                </div>
+            </div>`;
+    }).join("");
+}
+
+window.dismissSignal = async function(id) {
+    try {
+        await api(`/signals/${id}/dismiss`, { method: "PUT" });
+        toast("Signal dismissed.");
+        await loadDetail();
+    } catch (err) {
+        toast(err.message, true);
+    }
+};
+
+window.promoteSignal = async function(id) {
+    try {
+        await api(`/signals/${id}/promote`, { method: "POST" });
+        toast("Signal folded into plan SWOT!");
+        await loadDetail();
+    } catch (err) {
+        toast(err.message, true);
+    }
+};
+
+// ---------- Buying Committee Org Chart Implementation ----------
+async function loadCommittee() {
+    if (!state.selectedPlanId) return;
+    try {
+        const res = await api(`/committee?plan_id=${state.selectedPlanId}`);
+        if (res.success) {
+            state.committee = res.committee;
+            if (state.activeSynthTab === "committee") {
+                renderCommitteeOrgChart();
+            }
+        }
+    } catch (err) {
+        console.error("Error loading committee:", err);
+    }
+}
+
+function renderCommitteeOrgChart() {
+    const container = document.getElementById("committeeOrgChart");
+    if (!container) return;
+    
+    const members = state.committee || [];
+    if (members.length === 0) {
+        container.innerHTML = `
+            <div class="empty" style="padding: 40px 0;">
+                <i class="fa-solid fa-users" style="font-size:32px; color:var(--muted); margin-bottom:12px;"></i>
+                <h3>No Buying Committee mapped yet</h3>
+                <p class="muted">Add key contacts to build the relationship org-chart.</p>
+                <button class="btn small" style="margin-top:14px;" onclick="showAddCommitteeModal()">Add Contact</button>
+            </div>`;
+        return;
+    }
+    
+    const rootMembers = members.filter(m => !m.parent_id);
+    const childMembers = members.filter(m => m.parent_id);
+    
+    const renderCard = (m) => {
+        const sent = String(m.sentiment).toLowerCase();
+        const sentIcon = sent === "positive" ? "fa-face-smile" : sent === "neutral" ? "fa-face-meh" : "fa-face-frown";
+        const ratingPct = m.influence_level === "High" ? 100 : m.influence_level === "Medium" ? 60 : 30;
+        
+        return `
+            <div class="org-card" id="memberCard_${m.id}">
+                <span class="org-sentiment ${sent}"><i class="fa-solid ${sentIcon}"></i></span>
+                <h4>${esc(m.name)}</h4>
+                <p style="font-weight:600; color:var(--text); margin-bottom:4px;">${esc(m.role)}</p>
+                <p class="muted" style="font-size:11px; margin-bottom:6px;"><i class="fa-solid fa-route" style="color:var(--blue-2); margin-right:4px;"></i>Warm path: ${esc(m.warm_path || "Direct")}</p>
+                
+                <div style="font-size:10px; color:var(--muted); display:flex; justify-content:space-between; margin-bottom:2px;">
+                    <span>Influence:</span>
+                    <span>${esc(m.influence_level)}</span>
+                </div>
+                <div style="background:rgba(255,255,255,0.06); height:3px; border-radius:2px; width:100%; margin-bottom:8px;">
+                    <div style="background:var(--indigo); height:100%; border-radius:2px; width:${ratingPct}%;"></div>
+                </div>
+                
+                <span class="org-tag ${esc(m.category)}">${esc(m.category.replace("_", " "))}</span>
+                
+                <div style="display:flex; justify-content:flex-end; gap:6px; margin-top:8px; border-top:1px dashed rgba(255,255,255,0.05); padding-top:6px;">
+                    <button class="icon-btn" style="width:22px; height:22px; border-radius:4px; font-size:10px; border-color:transparent; background:transparent;" onclick="deleteCommitteeMember(${m.id})" title="Remove connection"><i class="fa-solid fa-trash"></i></button>
+                </div>
+            </div>
+        `;
+    };
+    
+    let html = `<div class="org-tree">`;
+    
+    // Level 1: CEO / CFO (No parents)
+    html += `<div class="org-level">`;
+    html += rootMembers.map(m => renderCard(m)).join("");
+    html += `</div>`;
+    
+    // Level 2: Direct reports (VP / Director levels)
+    const level2 = childMembers.filter(c => rootMembers.some(r => r.id === c.parent_id));
+    if (level2.length > 0) {
+        html += `<div style="width: 1px; height: 16px; background: var(--border);"></div>`;
+        html += `<div class="org-level">`;
+        html += level2.map(m => renderCard(m)).join("");
+        html += `</div>`;
+        
+        // Level 3: Individual contributors
+        const level3 = childMembers.filter(c => level2.some(l2 => l2.id === c.parent_id));
+        if (level3.length > 0) {
+            html += `<div style="width: 1px; height: 16px; background: var(--border);"></div>`;
+            html += `<div class="org-level">`;
+            html += level3.map(m => renderCard(m)).join("");
+            html += `</div>`;
+        }
+    }
+    
+    html += `
+        <button class="btn small ghost" style="margin-top:16px;" onclick="showAddCommitteeModal()">
+            <i class="fa-solid fa-user-plus"></i> Add Committee Member
+        </button>
+    `;
+    
+    html += `</div>`;
+    container.innerHTML = html;
+}
+
+window.deleteCommitteeMember = async function(id) {
+    if (!confirm("Are you sure you want to remove this contact from the buying committee?")) return;
+    try {
+        await api(`/committee/${id}`, { method: "DELETE" });
+        toast("Contact removed.");
+        await loadDetail();
+    } catch (err) {
+        toast(err.message, true);
+    }
+};
+
+window.showAddCommitteeModal = function() {
+    let modal = document.getElementById("addCommitteeModal");
+    if (!modal) {
+        const modalHtml = `
+            <div class="modal-backdrop" id="addCommitteeModal" style="display:none;">
+                <div class="modal" style="max-width:440px; text-align:left;">
+                    <h2 style="font-family:var(--font-title); font-size:18px; color:#fff; margin-bottom:14px;"><i class="fa-solid fa-user-plus"></i> Add Committee Member</h2>
+                    <div style="display:flex; flex-direction:column; gap:12px; margin-bottom:20px;">
+                        <div class="field">
+                            <label style="font-size:12px; color:var(--muted); margin-bottom:4px; display:block;">Full Name</label>
+                            <input type="text" id="addCommName" placeholder="e.g. John Doe" style="width:100%; background:var(--bg-2); border:1px solid var(--border); border-radius:8px; padding:8px 12px; color:#fff; outline:none; font-size:13px;">
+                        </div>
+                        <div class="field">
+                            <label style="font-size:12px; color:var(--muted); margin-bottom:4px; display:block;">Role Title</label>
+                            <input type="text" id="addCommRole" placeholder="e.g. VP of Security" style="width:100%; background:var(--bg-2); border:1px solid var(--border); border-radius:8px; padding:8px 12px; color:#fff; outline:none; font-size:13px;">
+                        </div>
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                            <div class="field">
+                                <label style="font-size:12px; color:var(--muted); margin-bottom:4px; display:block;">Category</label>
+                                <select id="addCommCategory" style="width:100%; background:var(--bg-2); border:1px solid var(--border); border-radius:8px; padding:8px; color:#fff; outline:none; font-size:13px;">
+                                    <option value="champion">Champion</option>
+                                    <option value="economic_buyer">Economic Buyer</option>
+                                    <option value="blocker">Blocker</option>
+                                    <option value="end_user">End User</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label style="font-size:12px; color:var(--muted); margin-bottom:4px; display:block;">Reports To (Parent)</label>
+                                <select id="addCommParent" style="width:100%; background:var(--bg-2); border:1px solid var(--border); border-radius:8px; padding:8px; color:#fff; outline:none; font-size:13px;">
+                                    <option value="">(None / Root)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                            <div class="field">
+                                <label style="font-size:12px; color:var(--muted); margin-bottom:4px; display:block;">Influence</label>
+                                <select id="addCommInfluence" style="width:100%; background:var(--bg-2); border:1px solid var(--border); border-radius:8px; padding:8px; color:#fff; outline:none; font-size:13px;">
+                                    <option value="High">High</option>
+                                    <option value="Medium">Medium</option>
+                                    <option value="Low">Low</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label style="font-size:12px; color:var(--muted); margin-bottom:4px; display:block;">Sentiment</label>
+                                <select id="addCommSentiment" style="width:100%; background:var(--bg-2); border:1px solid var(--border); border-radius:8px; padding:8px; color:#fff; outline:none; font-size:13px;">
+                                    <option value="Positive">Positive</option>
+                                    <option value="Neutral">Neutral</option>
+                                    <option value="Negative">Negative</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label style="font-size:12px; color:var(--muted); margin-bottom:4px; display:block;">Warm Path</label>
+                            <input type="text" id="addCommWarm" placeholder="e.g. Ray Rep -> College Friend" style="width:100%; background:var(--bg-2); border:1px solid var(--border); border-radius:8px; padding:8px 12px; color:#fff; outline:none; font-size:13px;">
+                        </div>
+                    </div>
+                    <div style="display:flex; gap:10px; justify-content:flex-end;">
+                        <button class="btn ghost small" onclick="closeAddCommitteeModal()">Cancel</button>
+                        <button class="btn small" onclick="submitAddCommittee()"><i class="fa-solid fa-user-plus"></i> Save Connection</button>
+                    </div>
+                </div>
+            </div>
+        `;
+        document.body.insertAdjacentHTML("beforeend", modalHtml);
+        modal = document.getElementById("addCommitteeModal");
+    }
+    
+    // Refresh parents select
+    const parentSelect = document.getElementById("addCommParent");
+    parentSelect.innerHTML = `<option value="">(None / Root)</option>` + 
+        (state.committee || []).map(m => `<option value="${m.id}">${esc(m.name)}</option>`).join("");
+        
+    modal.style.display = "flex";
+    modal.classList.add("show");
+};
+
+window.closeAddCommitteeModal = function() {
+    const modal = document.getElementById("addCommitteeModal");
+    if (modal) {
+        modal.style.display = "none";
+        modal.classList.remove("show");
+    }
+};
+
+window.submitAddCommittee = async function() {
+    const name = document.getElementById("addCommName").value.trim();
+    const role = document.getElementById("addCommRole").value.trim();
+    const category = document.getElementById("addCommCategory").value;
+    const parent_id = document.getElementById("addCommParent").value;
+    const influence_level = document.getElementById("addCommInfluence").value;
+    const sentiment = document.getElementById("addCommSentiment").value;
+    const warm_path = document.getElementById("addCommWarm").value.trim();
+    
+    if (!name || !role) {
+        alert("Full Name and Role Title are required.");
+        return;
+    }
+    
+    try {
+        await api("/committee", {
+            method: "POST",
+            body: {
+                plan_id: state.selectedPlanId,
+                name,
+                role,
+                category,
+                parent_id: parent_id ? Number(parent_id) : null,
+                influence_level,
+                sentiment,
+                warm_path
+            }
+        });
+        toast("Member added to buying committee.");
+        closeAddCommitteeModal();
+        await loadDetail();
+    } catch (err) {
+        alert("Failed to add connection: " + err.message);
+    }
+};
 
 // ---------- Role-Based Views (RBAC UI) ----------
 function renderRbacPanel() {
