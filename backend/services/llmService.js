@@ -8,7 +8,35 @@ const apiKey =
     process.env.GOOGLE_GENAI_API_KEY ||
     "";
 
-const ai = apiKey ? new GoogleGenAI({ apiKey }) : null;
+// Validate that the key looks like a real Google AI Studio key (starts with AIza)
+const VALID_KEY_PATTERN = /^AIza[0-9A-Za-z\-_]{20,}$/;
+const isKeyValid = apiKey && VALID_KEY_PATTERN.test(apiKey);
+
+const ai = isKeyValid ? new GoogleGenAI({ apiKey }) : null;
+
+// Helper to extract text from Gemini response (works with different SDK response formats)
+function extractText(response) {
+    if (response && response.text) return response.text;
+    if (response && response.candidates && response.candidates.length > 0) {
+        const parts = response.candidates[0].content?.parts || [];
+        const text = parts.map(p => p.text || "").join("");
+        if (text) return text;
+    }
+    return "";
+}
+
+// Helper to parse JSON from Gemini response text (handles markdown code fences)
+function parseJsonResponse(text) {
+    try {
+        return typeof text === "string" ? JSON.parse(text) : text;
+    } catch (jsonErr) {
+        const cleaned = String(text)
+            .replace(/^```(?:json)?\s*/i, "")
+            .replace(/\s*```$/i, "")
+            .trim();
+        return JSON.parse(cleaned);
+    }
+}
 
 // Prefer a stable, widely available Flash model; override via env if needed
 const MODEL =
@@ -19,6 +47,12 @@ if (!apiKey) {
     console.warn(
         "⚠️  GEMINI_API_KEY is not set. AI calls will use mock/preset data. " +
             "Add GEMINI_API_KEY to backend/.env and restart the server."
+    );
+} else if (!isKeyValid) {
+    console.warn(
+        "⚠️  GEMINI_API_KEY is set but appears invalid (Google AI Studio keys start with 'AIza'). " +
+            "AI calls will use mock/preset data. " +
+            "Get a valid key from https://aistudio.google.com/app/apikey"
     );
 } else {
     console.log(`✅ Gemini client ready (model: ${MODEL})`);
@@ -477,12 +511,12 @@ exports.generateAnalysis = async (companyName, key) => {
             },
         });
 
-        const text = response.text;
+        const text = extractText(response);
         if (!text) {
             throw new Error("Empty response received from Gemini API");
         }
 
-        return JSON.parse(text);
+        return parseJsonResponse(text);
     } catch (err) {
         console.error(
             `❌ Gemini API call failed for section '${key}' (${companyName}):`,
@@ -516,7 +550,7 @@ exports.generateChatReply = async (companyName, userMessage) => {
                 systemInstruction: prompts.chatSystemPrompt,
             },
         });
-        const text = (response.text || "").trim();
+        const text = extractText(response).trim();
         if (!text) {
             throw new Error("Empty chat response from Gemini");
         }
@@ -552,7 +586,7 @@ exports.generatePersonaReply = async (persona, companyName, pitch) => {
                 ),
             },
         });
-        const text = (response.text || "").trim();
+        const text = extractText(response).trim();
         if (!text) {
             throw new Error("Empty persona response from Gemini");
         }
@@ -627,8 +661,8 @@ exports.generateRoleplayEvaluation = async (persona, companyName, transcript, sw
             }
         });
 
-        const text = response.text;
-        return JSON.parse(text);
+        const text = extractText(response);
+        return parseJsonResponse(text);
     } catch (err) {
         console.error("❌ Gemini roleplay evaluation failed:", err);
         return {

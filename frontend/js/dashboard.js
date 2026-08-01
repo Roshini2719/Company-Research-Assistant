@@ -1,9 +1,3 @@
-// ============================================================
-// InsightIQ Synthesis Dashboard
-// Real-time view of generated account plans: market analysis,
-// competitor landscape, SWOT. Auto-refreshes for live updates.
-// ============================================================
-
 requireAuth();
 
 const user = getUser();
@@ -950,8 +944,21 @@ window.setPbiTab = function(tab) {
 
 function renderPbiTabContent(tab, overviewSec, swotSec, competitorSec) {
     const oc = overviewSec ? overviewSec.content : {};
+    const ocConf = oc.confidence || {};
     const sc = swotSec ? swotSec.content : {};
     const cc = competitorSec ? competitorSec.content : {};
+    const comps = cc.competitors || [];
+    const maSec = state.detail.sections ? state.detail.sections.find(s => s.section_key === "market_analysis") : null;
+    const ma = maSec ? maSec.content : {};
+    
+    // Extract numeric revenue for chart
+    const revMatch = String(oc.revenue || "").match(/([\d.]+)\s*([BT]?)/i);
+    const revVal = revMatch ? parseFloat(revMatch[1]) : 0;
+    const revUnit = revMatch ? (revMatch[2] || "") : "";
+    const revBillions = revMatch ? (revUnit === "T" ? revVal * 1000 : revUnit === "M" ? revVal / 1000 : revVal) : 0;
+    
+    // Market share estimates based on revenue - use actual data when available
+    const shareVal = revBillions > 0 ? Math.min(Math.max(Math.round(Math.log10(revBillions + 1) * 15 + 5), 5), 45) : 23;
 
     if (tab === "overview") {
         return `
@@ -1090,7 +1097,7 @@ function renderPbiTabContent(tab, overviewSec, swotSec, competitorSec) {
                         <div style="background:rgba(255,255,255,0.015); border:1px solid var(--border); padding:14px; border-radius:10px;">
                             <span class="muted" style="font-size:12px; display:block;">Total Addressable Market (TAM)</span>
                             <span style="font-size:15px; font-weight:700; color:#fff; display:block; margin-top:4px;">
-                                ${esc(sc.tam || "US$45B Expected Target Size")}
+                                ${esc(ma.tam || "US$45B Expected Target Size")}
                             </span>
                         </div>
                         <div style="background:rgba(255,255,255,0.015); border:1px solid var(--border); padding:14px; border-radius:10px;">

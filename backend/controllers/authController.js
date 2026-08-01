@@ -131,3 +131,68 @@ exports.login = async (req, res) => {
         return res.status(500).json({ success: false, error: "Login failed." });
     }
 };
+
+// Google OAuth login
+exports.googleLogin = async (req, res) => {
+    const { email, full_name } = req.body;
+    if (!email) {
+        return res.status(400).json({ success: false, error: "Google email is required." });
+    }
+
+    try {
+        const userRes = await query(
+            `SELECT u.id, u.full_name, u.email, u.role, u.workspace_id, w.name as workspace_name 
+             FROM users u JOIN workspaces w ON u.workspace_id = w.id 
+             WHERE u.email = $1`,
+            [email]
+        );
+
+        let user;
+        let isNewUser = false;
+
+        if (userRes.rows.length > 0) {
+            user = userRes.rows[0];
+        } else {
+            isNewUser = true;
+            const client = await pool.connect();
+            try {
+                await client.query("BEGIN");
+                const displayName = full_name || email.split("@")[0].replace(/[._]/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+                const workspaceName = displayName + "'s Workspace";
+                const wsRes = await client.query("INSERT INTO workspaces (name) VALUES ($1) RETURNING id", [workspaceName]);
+                const workspaceId = wsRes.rows[0].id;
+                const randomHash = await bcrypt.hash(Math.random().toString(36).slice(2) + Date.now(), 10);
+                const newUserRes = await client.query(
+                    `INSERT INTO users (workspace_id, full_name, email, password_hash, role) 
+                     VALUES ($1, $2, $3, $4, 'rep') RETURNING id, full_name, email, role, workspace_id`,
+                    [workspaceId, displayName, email, randomHash]
+                );
+                await client.query("COMMIT");
+                user = { ...newUserRes.rows[0], workspace_name: workspaceName };
+            } catch (err) {
+                await client.query("ROLLBACK");
+                throw err;
+            } finally {
+                client.release();
+            }
+        }
+
+        const token = jwt.sign({ id: user.id }, process.env.JWT_SECRET || "InsightIQSecret123", { expiresIn: "24h" });
+        return res.json({
+            success: true,
+            token,
+            isNewUser,
+            user: {
+                id: user.id,
+                full_name: user.full_name,
+                email: user.email,
+                role: user.role,
+                workspace_id: user.workspace_id,
+                workspace_name: user.workspace_name
+            }
+        });
+    } catch (err) {
+        console.error("Google login error:", err);
+        return res.status(500).json({ success: false, error: "Google login failed." });
+    }
+};

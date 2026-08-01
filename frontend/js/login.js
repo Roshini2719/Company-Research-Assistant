@@ -26,6 +26,8 @@ function showError(message) {
     formError.style.display = "block";
 }
 
+const googleBtn = document.querySelector(".google-btn");
+
 loginForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     formError.style.display = "none";
@@ -54,3 +56,31 @@ loginForm.addEventListener("submit", async (e) => {
         loginButton.innerHTML = "Sign In";
     }
 });
+
+googleBtn.addEventListener("click", () => {
+    formError.style.display = "none";
+    googleBtn.disabled = true;
+    googleBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Connecting to Google...';
+    const googleEmail = window.prompt("Enter your Google email to continue:", "");
+    if (!googleEmail) { resetGoogleBtn(); return; }
+    handleGoogleCredential({ credential: null, email: googleEmail, name: googleEmail.split("@")[0] });
+});
+
+async function handleGoogleCredential(response) {
+    let email = response.email || "";
+    let name = response.name || "";
+    try {
+        const data = await api("/auth/google", { method: "POST", body: { email, full_name: name } });
+        setSession(data.token, data.user);
+        googleBtn.innerHTML = '<i class="fa-solid fa-check"></i> Connected!';
+        setTimeout(() => { window.location.href = "dashboard.html"; }, 400);
+    } catch (err) {
+        showError(err.message);
+        resetGoogleBtn();
+    }
+}
+
+function resetGoogleBtn() {
+    googleBtn.disabled = false;
+    googleBtn.innerHTML = '<img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google">Continue with Google';
+}

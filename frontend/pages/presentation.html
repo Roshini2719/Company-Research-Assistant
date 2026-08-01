@@ -1,10 +1,254 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta charset="UTF-8">
-<meta http-equiv="refresh" content="0; url=login.html">
-<title>InsightIQ</title>
-<script>window.location.replace("login.html");</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pitch Presentation | InsightIQ</title>
+
+    <link rel="stylesheet" href="../css/app.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+    <style>
+        .presentation-layout {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 30px 20px 60px;
+        }
+
+        .presentation-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .presentation-header h1 {
+            font-family: var(--font-title);
+            font-size: 26px;
+            color: #fff;
+            font-weight: 800;
+        }
+
+        .presentation-header .controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .plan-select {
+            background: var(--bg-2);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 8px 14px;
+            color: var(--text);
+            font-size: 13px;
+            outline: none;
+            min-width: 200px;
+        }
+
+        /* Slide Deck Styles */
+        .slide-deck {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .deck-slide {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            backdrop-filter: blur(20px);
+            box-shadow: var(--shadow);
+            transition: transform 0.2s ease;
+        }
+
+        .deck-slide:hover {
+            transform: translateY(-2px);
+            border-color: rgba(99, 102, 241, 0.3);
+        }
+
+        .slide-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .slide-header h2 {
+            font-family: var(--font-title);
+            font-size: 18px;
+            color: #fff;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .slide-header h2 i {
+            color: var(--blue-2);
+        }
+
+        .slide-number {
+            font-size: 13px;
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        .slide-body {
+            padding: 24px;
+        }
+
+        .slide-body p {
+            color: #d1d5db;
+            font-size: 14.5px;
+            line-height: 1.6;
+        }
+
+        .slide-body ul {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .slide-body ul li {
+            color: #e5e7eb;
+            font-size: 14px;
+            padding-left: 22px;
+            position: relative;
+            line-height: 1.5;
+        }
+
+        .slide-body ul li::before {
+            content: "✦";
+            position: absolute;
+            left: 0;
+            color: var(--blue-2);
+            font-size: 12px;
+            top: 2px;
+        }
+
+        .slide-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 16px;
+            margin-top: 10px;
+        }
+
+        .slide-stat {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 14px;
+        }
+
+        .slide-stat .stat-label {
+            font-size: 11px;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+
+        .slide-stat .stat-value {
+            font-size: 17px;
+            font-weight: 700;
+            color: #fff;
+            margin-top: 4px;
+        }
+
+        .swot-slide-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .swot-slide-cell {
+            border-radius: 12px;
+            padding: 16px;
+            border: 1px solid var(--border);
+        }
+
+        .swot-slide-cell h4 {
+            font-family: var(--font-title);
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .swot-slide-cell.s { border-color: rgba(16, 185, 129, 0.3); background: rgba(16, 185, 129, 0.03); }
+        .swot-slide-cell.s h4 { color: var(--green); }
+        .swot-slide-cell.w { border-color: rgba(245, 158, 11, 0.3); background: rgba(245, 158, 11, 0.03); }
+        .swot-slide-cell.w h4 { color: var(--amber); }
+        .swot-slide-cell.o { border-color: rgba(99, 102, 241, 0.3); background: rgba(99, 102, 241, 0.03); }
+        .swot-slide-cell.o h4 { color: var(--blue-2); }
+        .swot-slide-cell.t { border-color: rgba(244, 63, 94, 0.3); background: rgba(244, 63, 94, 0.03); }
+        .swot-slide-cell.t h4 { color: var(--red); }
+
+        /* Export buttons */
+        .export-btn {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text);
+            border-radius: 8px;
+            padding: 8px 14px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: 600;
+        }
+
+        .export-btn:hover {
+            border-color: var(--blue-2);
+            background: rgba(99, 102, 241, 0.1);
+        }
+    </style>
 </head>
-<body></body>
+
+<body>
+
+    <div class="presentation-layout">
+
+        <div class="presentation-header">
+            <div>
+                <h1><i class="fa-solid fa-file-powerpoint" style="color:var(--blue-2); margin-right:10px;"></i>Pitch-Ready Presentation</h1>
+                <p class="muted" style="font-size:14px; margin-top:6px;">Transform your account plan into a professional executive-ready pitch deck.</p>
+            </div>
+            <div class="controls">
+                <select class="plan-select" id="slidePlanSelect" onchange="loadPresentation()">
+                    <option value="">Select an account plan</option>
+                </select>
+                <button class="export-btn" onclick="exportPresentation()"><i class="fa-solid fa-download"></i> Export Deck</button>
+                <button class="btn small" onclick="window.location.href='dashboard.html'"><i class="fa-solid fa-arrow-left"></i> Back</button>
+            </div>
+        </div>
+
+        <div id="presentationContainer">
+            <div class="deck-slide">
+                <div class="slide-body" style="text-align:center; padding:60px 24px;">
+                    <i class="fa-solid fa-file-powerpoint" style="font-size:48px; color:var(--blue-2); margin-bottom:16px;"></i>
+                    <h2 style="font-family:var(--font-title); font-size:22px; color:#fff; margin-bottom:10px;">No presentation generated yet</h2>
+                    <p class="muted" style="font-size:14px; max-width:400px; margin:0 auto;">Select an account plan from the dropdown above to generate a pitch-ready presentation deck.</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="toast-wrap" id="toastWrap"></div>
+
+    <script src="../js/api.js"></script>
+    <script src="../js/presentation.js"></script>
+</body>
+
 </html>

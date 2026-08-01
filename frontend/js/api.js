@@ -1,7 +1,3 @@
-// ============================================================
-// InsightIQ shared API layer + auth helpers
-// ============================================================
-
 const API = "/api";
 
 function api(path, options = {}) {
@@ -83,7 +79,7 @@ function timeAgo(iso) {
     return d + "d ago";
 }
 
-// ---------- Sidebar Injector ----------
+
 function injectSidebar() {
     const path = window.location.pathname;
     if (path.includes("login.html") || path.includes("register.html")) {
@@ -96,11 +92,11 @@ function injectSidebar() {
         return;
     }
 
-    // Prepare active classes
     const isDash = path.includes("dashboard.html");
     const isChat = path.includes("chat.html");
     const isHist = path.includes("history.html") || path.includes("company.html");
     const isSandbox = path.includes("pitch_sandbox.html");
+    const isPres = path.includes("presentation.html");
 
     const sidebarHtml = `
         <div class="sidebar" id="appSidebar">
@@ -128,7 +124,11 @@ function injectSidebar() {
                 </a>
                 <a href="pitch_sandbox.html" class="sidebar-link ${isSandbox ? "active" : ""}">
                     <i class="fa-solid fa-microphone-lines"></i>
-                    <span>Pitch Sandbox</span>
+                    <span>Pitch Area</span>
+                </a>
+                <a href="presentation.html" class="sidebar-link ${isPres ? "active" : ""}">
+                    <i class="fa-solid fa-file-powerpoint"></i>
+                    <span>Pitch Presentation</span>
                 </a>
                 <a href="history.html" class="sidebar-link ${isHist && !path.includes("company.html") ? "active" : ""}">
                     <i class="fa-solid fa-clock-rotate-left"></i>
@@ -181,20 +181,19 @@ function injectSidebar() {
     document.body.classList.add("sidebar-active");
     document.body.insertAdjacentHTML("afterbegin", sidebarHtml);
 
-    // Apply saved collapsed state
     const collapsed = localStorage.getItem("sidebar_collapsed") === "true";
     if (collapsed) {
         document.getElementById("appSidebar").classList.add("collapsed");
         document.body.classList.add("collapsed-layout");
     }
 
-    // Hide old topnav
+
     const topnav = document.querySelector(".topnav");
     if (topnav) {
         topnav.style.display = "none";
     }
 
-    // Inject global Connections Modal HTML
+    // Inject global Connections Modal 
     const connModalHtml = `
         <div class="modal-backdrop" id="globalConnModal" style="display:none;">
             <div class="modal" style="max-width:540px; text-align:left;">
