@@ -576,5 +576,63 @@ window.submitPitch = async function() {
     }
 };
 
+window.syncToCrm = async function() {
+    const modal = document.getElementById("crmSyncModal");
+    const logsEl = document.getElementById("crmSyncLogs");
+    const icon = document.getElementById("crmSyncSpinnerIcon");
+    
+    if (!modal || !logsEl) return;
+    
+    logsEl.innerHTML = `<div style="color:var(--muted)">Establishing API Handshake...</div>`;
+    modal.style.display = "flex";
+    modal.classList.add("show");
+    icon.classList.add("fa-spin");
+    
+    try {
+        const res = await api("/crm/sync", {
+            method: "POST",
+            body: { plan_id: Number(planId) }
+        });
+        
+        if (res.success && res.steps) {
+            logsEl.innerHTML = "";
+            let delay = 0;
+            res.steps.forEach((step, i) => {
+                setTimeout(() => {
+                    const stepEl = document.createElement("div");
+                    stepEl.style.marginBottom = "6px";
+                    stepEl.innerHTML = `<span style="color:var(--green)">[OK]</span> ${esc(step)}`;
+                    logsEl.appendChild(stepEl);
+                    logsEl.scrollTop = logsEl.scrollHeight;
+                    
+                    if (i === res.steps.length - 1) {
+                        icon.classList.remove("fa-spin");
+                        toast("CRM sync complete!");
+                    }
+                }, delay);
+                delay += 350; // 350ms staggered interval
+            });
+        }
+    } catch (err) {
+        icon.classList.remove("fa-spin");
+        const errEl = document.createElement("div");
+        errEl.style.color = "var(--red)";
+        errEl.style.fontWeight = "bold";
+        errEl.innerHTML = `<span style="color:var(--red)">[ERROR]</span> ${esc(err.message)}`;
+        logsEl.appendChild(errEl);
+        logsEl.scrollTop = logsEl.scrollHeight;
+        toast(err.message, true);
+    }
+};
+
+window.closeCrmSyncModal = function() {
+    const modal = document.getElementById("crmSyncModal");
+    if (modal) {
+        modal.style.display = "none";
+        modal.classList.remove("show");
+    }
+};
+
 initNav();
 loadPlan();
+

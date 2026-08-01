@@ -1,12 +1,14 @@
 const fs = require("fs");
 const path = require("path");
-const { pool } = require("../db");
+const { pool, initSchema } = require("../db");
 
 async function seedDatabase() {
-    const seedPath = path.join(__dirname, "..", "..", "database", "seed.sql");
-    console.log("Seeding database using file:", seedPath);
-
     try {
+        console.log("Initializing database schema...");
+        await initSchema();
+        
+        const seedPath = path.join(__dirname, "..", "..", "database", "seed.sql");
+        console.log("Seeding database using file:", seedPath);
         const seedSql = fs.readFileSync(seedPath, "utf8");
         await pool.query(seedSql);
         console.log("✅ Database seeded successfully!");
@@ -18,3 +20,4 @@ async function seedDatabase() {
 }
 
 seedDatabase();
+

@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pitch Sandbox | InsightIQ</title>
+
+    <link rel="stylesheet" href="../css/app.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+    <style>
+        .sandbox-setup-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-top: 24px;
+        }
+
+        @media (max-width: 768px) {
+            .sandbox-setup-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .avatar-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .avatar-card:hover {
+            border-color: var(--blue-2);
+            transform: translateY(-2px);
+            background: rgba(99, 102, 241, 0.04);
+        }
+
+        .avatar-card.active {
+            border-color: var(--indigo);
+            background: rgba(99, 102, 241, 0.08);
+            box-shadow: 0 0 20px rgba(99, 102, 241, 0.2);
+        }
+
+        .avatar-circle {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--blue), var(--indigo));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            color: #fff;
+            margin: 0 auto 16px;
+            box-shadow: 0 0 20px var(--blue-glow);
+        }
+
+        .avatar-card.active .avatar-circle {
+            animation: pulse-avatar 2s infinite ease-in-out;
+        }
+
+        @keyframes pulse-avatar {
+            0%, 100% { box-shadow: 0 0 20px var(--blue-glow); }
+            50% { box-shadow: 0 0 35px rgba(99, 102, 241, 0.5); }
+        }
+
+        .avatar-badge {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .avatar-card.active .avatar-badge {
+            background: rgba(99, 102, 241, 0.2);
+            border-color: var(--indigo);
+            color: #fff;
+        }
+
+        .sandbox-workspace {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 24px;
+            margin-top: 24px;
+            min-height: 580px;
+        }
+
+        @media (max-width: 992px) {
+            .sandbox-workspace {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .brief-panel {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .objection-list li {
+            font-size: 13px;
+            color: var(--text);
+            margin-bottom: 8px;
+            padding-left: 18px;
+            position: relative;
+            list-style: none;
+        }
+
+        .objection-list li::before {
+            content: "✕";
+            color: var(--red);
+            position: absolute;
+            left: 0;
+            font-weight: 700;
+        }
+
+        .strengths-list li {
+            font-size: 13px;
+            color: var(--text);
+            margin-bottom: 8px;
+            padding-left: 18px;
+            position: relative;
+            list-style: none;
+        }
+
+        .strengths-list li::before {
+            content: "✓";
+            color: var(--green);
+            position: absolute;
+            left: 0;
+            font-weight: 700;
+        }
+
+        .sandbox-chat-panel {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            height: 580px;
+            overflow: hidden;
+        }
+
+        .sandbox-chat-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(255, 255, 255, 0.01);
+        }
+
+        .sandbox-chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            background: rgba(0, 0, 0, 0.1);
+        }
+
+        .sandbox-chat-input {
+            padding: 16px 20px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(255, 255, 255, 0.01);
+        }
+
+        .sandbox-chat-input input {
+            flex: 1;
+            background: var(--bg-2);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px 16px;
+            color: var(--text);
+            font-family: inherit;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s ease;
+        }
+
+        .sandbox-chat-input input:focus {
+            border-color: var(--indigo);
+        }
+
+        .mic-btn-sandbox {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border);
+            color: var(--muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            transition: all 0.2s ease;
+        }
+
+        .mic-btn-sandbox:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .mic-btn-sandbox.listening {
+            background: rgba(244, 63, 94, 0.15);
+            border-color: var(--red);
+            color: var(--red);
+            animation: mic-pulse 1.5s infinite ease-in-out;
+        }
+
+        @keyframes mic-pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.08); box-shadow: 0 0 15px var(--red-glow); }
+        }
+
+        .dashboard-score-gauge {
+            width: 150px;
+            height: 150px;
+            position: relative;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .score-circle-svg {
+            transform: rotate(-90deg);
+        }
+
+        .score-display-number {
+            position: absolute;
+            font-size: 36px;
+            font-weight: 800;
+            color: #fff;
+            font-family: var(--font-title);
+        }
+
+        .evaluation-layout {
+            display: grid;
+            grid-template-columns: 340px 1fr;
+            gap: 24px;
+            margin-top: 24px;
+        }
+
+        @media (max-width: 992px) {
+            .evaluation-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="topnav">
+        <div class="nav-brand">
+            <i class="fa-solid fa-brain"></i>
+            <div>InsightIQ<small>Company Research Assistant</small></div>
+        </div>
+        <div class="nav-links">
+            <a href="dashboard.html">Dashboard</a>
+            <a href="chat.html">Research Assistant</a>
+            <a href="history.html">History</a>
+        </div>
+        <div class="nav-user">
+            <span class="workspace-chip"><i class="fa-solid fa-building"></i> <span id="wsName">...</span></span>
+            <div class="user-chip">
+                <span class="avatar" id="userAvatar">R</span>
+                <span id="userName">...</span>
+                <span class="role-badge" id="roleBadge"></span>
+            </div>
+            <button class="icon-btn" onclick="logout()" title="Sign out"><i class="fa-solid fa-right-from-bracket"></i></button>
+        </div>
+    </nav>
+
+    <div class="container-app">
+        <div class="page-title">
+            <h1>Pitch Rehearsal Sandbox 🎙️</h1>
+            <p>Practice your sales pitch against a persona-tuned AI executive informed by your synthesized account plans.</p>
+        </div>
+
+        <!-- STAGE 1: Setup & Initialization -->
+        <div id="setupStage" class="card" style="margin-top: 24px;">
+            <div class="card-title"><span>Rehearsal Configuration</span></div>
+            
+            <div style="display:flex; flex-direction:column; gap:16px;">
+                <div class="field">
+                    <label style="font-size:13px; color:var(--muted); margin-bottom:6px; display:block;">Select Account Plan</label>
+                    <select id="sandboxPlanSelect" style="width:100%; background:var(--bg-2); border:1px solid var(--border); border-radius:12px; padding:12px; color:#fff; outline:none; font-size:14.5px; font-family:inherit;">
+                        <option value="">Loading plans...</option>
+                    </select>
+                </div>
+
+                <div style="margin-top: 10px;">
+                    <label style="font-size:13px; color:var(--muted); margin-bottom:12px; display:block;">Select Executive Target</label>
+                    <div class="sandbox-setup-grid">
+                        <div class="avatar-card active" id="cardCEO" onclick="selectPersona('CEO')">
+                            <span class="avatar-badge">CEO</span>
+                            <div class="avatar-circle"><i class="fa-solid fa-user-tie"></i></div>
+                            <h3 style="font-family:var(--font-title); font-size:16px; color:#fff; margin-bottom:6px;">Arthur CEO</h3>
+                            <p class="muted" style="font-size:12.5px; line-height:1.5;">Focused on strategic growth, competitive scaling, and long-term business partnerships.</p>
+                        </div>
+                        <div class="avatar-card" id="cardCFO" onclick="selectPersona('CFO')">
+                            <span class="avatar-badge">CFO</span>
+                            <div class="avatar-circle"><i class="fa-solid fa-sack-dollar"></i></div>
+                            <h3 style="font-family:var(--font-title); font-size:16px; color:#fff; margin-bottom:6px;">Maya CFO</h3>
+                            <p class="muted" style="font-size:12.5px; line-height:1.5;">Demands concrete ROI numbers, TCO analysis, risk mitigation, and short amortization windows.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="btn" style="margin-top: 16px; width:100%;" onclick="startRehearsal()"><i class="fa-solid fa-play"></i> Start Pitch Rehearsal Session</button>
+            </div>
+        </div>
+
+        <!-- STAGE 2: Active Rehearsal Chat Workspace -->
+        <div id="rehearsalStage" style="display: none;">
+            <div class="sandbox-workspace">
+                <!-- Left Bio Panel -->
+                <div class="brief-panel">
+                    <div style="text-align:center; border-bottom:1px solid var(--border); padding-bottom:16px;">
+                        <div class="avatar-circle" id="briefAvatar" style="width:64px; height:64px; font-size:24px;"><i class="fa-solid fa-user-tie"></i></div>
+                        <h3 style="font-family:var(--font-title); font-size:16px; color:#fff;" id="briefName">Arthur CEO</h3>
+                        <p class="muted" id="briefTitle" style="font-size:12px;">Arthur CEO · Salesforce</p>
+                    </div>
+
+                    <div>
+                        <h4 style="font-size:12.5px; text-transform:uppercase; color:var(--blue-2); margin-bottom:6px;">Executive Bio</h4>
+                        <p class="muted" id="briefBio" style="font-size:12.5px; line-height:1.5;">Loading bio details...</p>
+                    </div>
+
+                    <div>
+                        <h4 style="font-size:12.5px; text-transform:uppercase; color:var(--blue-2); margin-bottom:6px;">Key Decision Priorities</h4>
+                        <ul id="briefPriorities" style="margin: 0; padding-left: 18px; font-size:12.5px; color:var(--text); line-height:1.6; display:flex; flex-direction:column; gap:6px;">
+                            <!-- Priorities mapped here -->
+                        </ul>
+                    </div>
+
+                    <button class="btn red small" style="margin-top:auto;" onclick="endSessionAndEvaluate()"><i class="fa-solid fa-square-poll-vertical"></i> End & Analyze Pitch</button>
+                </div>
+
+                <!-- Right Chat Panel -->
+                <div class="sandbox-chat-panel">
+                    <div class="sandbox-chat-header">
+                        <div style="display:flex; align-items:center; gap:10px;">
+                            <span class="pulse-green"></span>
+                            <span style="font-size:13px; font-weight:600; color:#fff;">Live Practice Link</span>
+                        </div>
+                        <div class="muted" style="font-size:12px;" id="sandboxAccountTag">Account: Salesforce</div>
+                    </div>
+
+                    <div class="sandbox-chat-messages" id="sandboxMessages">
+                        <!-- Chat history -->
+                    </div>
+
+                    <div class="sandbox-chat-input">
+                        <input type="text" id="sandboxUserInput" placeholder="Pitch your solution (e.g. 'Our service integrates directly to save 20% in...')" onkeydown="if(event.key==='Enter')sendSandboxMessage()">
+                        <button class="mic-btn-sandbox" id="sandboxMicBtn" onclick="toggleSandboxMic()" title="Dictate message"><i class="fa-solid fa-microphone"></i></button>
+                        <button class="btn small" onclick="sendSandboxMessage()" id="sandboxSendBtn"><i class="fa-solid fa-paper-plane"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- STAGE 3: Evaluation & Feedback Dashboard -->
+        <div id="evaluationStage" style="display: none;">
+            <div class="evaluation-layout">
+                <!-- Left Score Panel -->
+                <div class="card" style="text-align: center;">
+                    <div class="card-title"><span>Pitch Rating</span></div>
+                    
+                    <div class="dashboard-score-gauge">
+                        <svg class="score-circle-svg" width="130" height="130">
+                            <circle cx="65" cy="65" r="55" stroke="rgba(255,255,255,0.05)" stroke-width="8" fill="none" />
+                            <circle id="scoreGaugeFill" cx="65" cy="65" r="55" stroke="var(--green)" stroke-width="8" fill="none" 
+                                    stroke-dasharray="345.5" stroke-dashoffset="345.5" />
+                        </svg>
+                        <span class="score-display-number" id="evaluationScore">0%</span>
+                    </div>
+
+                    <h3 id="evaluationHeadline" style="font-family:var(--font-title); font-size:18px; color:#fff; margin-bottom:8px;">Strong Strategic Pitch</h3>
+                    <p class="muted" style="font-size:12.5px; line-height:1.5; margin-bottom:20px;">The executive found your solution value compelling, but raised concerns around execution complexity.</p>
+                    
+                    <button class="btn small ghost" style="width:100%;" onclick="resetSandbox()"><i class="fa-solid fa-arrows-rotate"></i> Start Another Session</button>
+                </div>
+
+                <!-- Right Feedback Tabs -->
+                <div style="display:flex; flex-direction:column; gap:20px;">
+                    <div class="card">
+                        <div class="card-title"><span>Detailed Executive Feedback</span></div>
+                        
+                        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:20px; margin-bottom:20px;">
+                            <div style="background:rgba(16,185,129,0.03); border:1px solid rgba(16,185,129,0.15); border-radius:12px; padding:16px;">
+                                <h4 style="font-size:14px; color:var(--green); margin-bottom:10px;"><i class="fa-solid fa-circle-check"></i> Pitch Strengths</h4>
+                                <ul class="strengths-list" id="evalStrengths">
+                                    <!-- Strengths -->
+                                </ul>
+                            </div>
+                            <div style="background:rgba(244,63,94,0.03); border:1px solid rgba(244,63,94,0.15); border-radius:12px; padding:16px;">
+                                <h4 style="font-size:14px; color:var(--red); margin-bottom:10px;"><i class="fa-solid fa-circle-xmark"></i> SWOT-based Objections</h4>
+                                <ul class="objection-list" id="evalObjections">
+                                    <!-- Objections -->
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div style="background:rgba(255,255,255,0.015); border:1px solid var(--border); border-radius:12px; padding:16px; margin-bottom:20px;">
+                            <h4 style="font-size:14px; color:#fff; margin-bottom:8px;"><i class="fa-solid fa-lightbulb" style="color:var(--amber);"></i> Recommendations for Next Call</h4>
+                            <p id="evalRecommendations" class="muted" style="font-size:13px; line-height:1.6;"></p>
+                        </div>
+                    </div>
+
+                    <!-- CRM Activity Proof Console -->
+                    <div class="card">
+                        <div class="card-title"><span>CRM Integration Logs</span></div>
+                        <p class="muted" style="font-size:12.5px; margin-bottom:12px;">Automatic push of rehearsal metrics to customer contact activity timeline.</p>
+                        <div id="evalCrmLogs" style="background:var(--bg-2); border:1px solid var(--border); border-radius:10px; padding:12px; font-size:12px; font-family:monospace; color:#818cf8; display:flex; flex-direction:column; gap:6px;">
+                            <!-- Log records -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="toast-wrap" id="toastWrap"></div>
+
+    <script src="../js/api.js"></script>
+    <script src="../js/pitch_sandbox.js"></script>
+</body>
+
+</html>
