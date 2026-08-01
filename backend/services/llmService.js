@@ -1,9 +1,16 @@
 const { GoogleGenAI } = require("@google/genai");
 const prompts = require("../utils/prompts");
 
-// Initialize Gemini API client if key is provided
 const apiKey = process.env.GEMINI_API_KEY;
-const ai = apiKey ? new GoogleGenAI({ apiKey }) : null;
+
+console.log(
+    "Gemini API Key Loaded:",
+    apiKey ? "YES" : "NO"
+);
+
+const ai = apiKey
+    ? new GoogleGenAI({ apiKey })
+    : null;
 
 // Schemas for structured JSON output
 const schemas = {
@@ -342,7 +349,7 @@ async function generateMockAnalysis(companyName, key) {
 
 exports.generateAnalysis = async (companyName, key) => {
     if (!ai) {
-        console.warn("⚠️ GEMINI_API_KEY is not set. Falling back to preset/mock generator.");
+        console.warn("Gemini not configured.");
         return generateMockAnalysis(companyName, key);
     }
 
@@ -355,11 +362,10 @@ exports.generateAnalysis = async (companyName, key) => {
         }[key];
 
         if (!promptFunc) {
-            throw new Error(`Unknown analysis key: ${key}`);
+            throw new Error(`Unknown key ${key}`);
         }
 
         const prompt = promptFunc(companyName);
-        const schema = schemas[key];
 
         const response = await ai.models.generateContent({
             model: "gemini-2.5-flash",
@@ -367,18 +373,15 @@ exports.generateAnalysis = async (companyName, key) => {
             config: {
                 systemInstruction: prompts.researchSystemPrompt,
                 responseMimeType: "application/json",
-                responseSchema: schema
+                responseSchema: schemas[key]
             }
         });
 
-        if (!response.text) {
-            throw new Error("Empty response received from Gemini API");
-        }
-
         return JSON.parse(response.text);
+
     } catch (err) {
-        console.error(`❌ Gemini API call failed for section '${key}':`, err.message);
-        console.warn("Falling back to preset/mock generator due to API error.");
+        console.error("Gemini Error:", err);
+
         return generateMockAnalysis(companyName, key);
     }
 };
