@@ -1,24 +1,34 @@
 const API = "/api";
 
-function api(path, options = {}) {
+async function api(path, options = {}) {
     const token = localStorage.getItem("token");
-    return fetch(API + path, {
+
+    console.log("➡️ Request:", API + path);
+    console.log("Body:", options.body);
+
+    const response = await fetch(API + path, {
         ...options,
         headers: {
             "Content-Type": "application/json",
             ...(token ? { Authorization: "Bearer " + token } : {}),
-            ...(options.headers || {}),
+            ...(options.headers || {})
         },
-        body: options.body ? JSON.stringify(options.body) : undefined,
-    }).then(async (r) => {
-        const data = await r.json().catch(() => ({}));
-        if (!r.ok) {
-            const err = new Error(data.error || "Request failed");
-            err.status = r.status;
-            throw err;
-        }
-        return data;
+        body: options.body ? JSON.stringify(options.body) : undefined
     });
+
+    console.log("⬅️ Status:", response.status);
+
+    const data = await response.json().catch(() => ({}));
+
+    console.log("⬅️ Response:", data);
+
+    if (!response.ok) {
+        const err = new Error(data.error || "Request failed");
+        err.status = response.status;
+        throw err;
+    }
+
+    return data;
 }
 
 function getToken() {

@@ -83,6 +83,42 @@ const schemas = {
                 type: "STRING",
                 description: "IPO status or stock exchange ticker symbol",
             },
+            confidence: {
+                type: "OBJECT",
+                properties: {
+                    headline: {
+                        type: "OBJECT",
+                        properties: { level: { type: "STRING" }, source: { type: "STRING" } },
+                        required: ["level", "source"]
+                    },
+                    revenue: {
+                        type: "OBJECT",
+                        properties: { level: { type: "STRING" }, source: { type: "STRING" } },
+                        required: ["level", "source"]
+                    },
+                    employees: {
+                        type: "OBJECT",
+                        properties: { level: { type: "STRING" }, source: { type: "STRING" } },
+                        required: ["level", "source"]
+                    },
+                    founded: {
+                        type: "OBJECT",
+                        properties: { level: { type: "STRING" }, source: { type: "STRING" } },
+                        required: ["level", "source"]
+                    },
+                    headquarters: {
+                        type: "OBJECT",
+                        properties: { level: { type: "STRING" }, source: { type: "STRING" } },
+                        required: ["level", "source"]
+                    },
+                    ipo: {
+                        type: "OBJECT",
+                        properties: { level: { type: "STRING" }, source: { type: "STRING" } },
+                        required: ["level", "source"]
+                    }
+                },
+                required: ["headline", "revenue", "employees", "founded", "headquarters", "ipo"]
+            }
         },
         required: [
             "headline",
@@ -91,6 +127,7 @@ const schemas = {
             "founded",
             "headquarters",
             "ipo",
+            "confidence"
         ],
     },
     market_analysis: {
@@ -109,8 +146,32 @@ const schemas = {
                 type: "STRING",
                 description: "Competitive positioning summary",
             },
+            confidence: {
+                type: "OBJECT",
+                properties: {
+                    tam: {
+                        type: "OBJECT",
+                        properties: { level: { type: "STRING" }, source: { type: "STRING" } },
+                        required: ["level", "source"]
+                    },
+                    trends: {
+                        type: "ARRAY",
+                        items: {
+                            type: "OBJECT",
+                            properties: { level: { type: "STRING" }, source: { type: "STRING" } },
+                            required: ["level", "source"]
+                        }
+                    },
+                    position: {
+                        type: "OBJECT",
+                        properties: { level: { type: "STRING" }, source: { type: "STRING" } },
+                        required: ["level", "source"]
+                    }
+                },
+                required: ["tam", "trends", "position"]
+            }
         },
-        required: ["tam", "trends", "position"],
+        required: ["tam", "trends", "position", "confidence"],
     },
     competitor_landscape: {
         type: "OBJECT",
@@ -144,8 +205,22 @@ const schemas = {
                     ],
                 },
             },
+            confidence: {
+                type: "OBJECT",
+                properties: {
+                    competitors: {
+                        type: "ARRAY",
+                        items: {
+                            type: "OBJECT",
+                            properties: { level: { type: "STRING" }, source: { type: "STRING" } },
+                            required: ["level", "source"]
+                        }
+                    }
+                },
+                required: ["competitors"]
+            }
         },
-        required: ["competitors"],
+        required: ["competitors", "confidence"],
     },
     swot: {
         type: "OBJECT",
@@ -170,8 +245,46 @@ const schemas = {
                 items: { type: "STRING" },
                 description: "External threats and market pressures",
             },
+            confidence: {
+                type: "OBJECT",
+                properties: {
+                    strengths: {
+                        type: "ARRAY",
+                        items: {
+                            type: "OBJECT",
+                            properties: { level: { type: "STRING" }, source: { type: "STRING" } },
+                            required: ["level", "source"]
+                        }
+                    },
+                    weaknesses: {
+                        type: "ARRAY",
+                        items: {
+                            type: "OBJECT",
+                            properties: { level: { type: "STRING" }, source: { type: "STRING" } },
+                            required: ["level", "source"]
+                        }
+                    },
+                    opportunities: {
+                        type: "ARRAY",
+                        items: {
+                            type: "OBJECT",
+                            properties: { level: { type: "STRING" }, source: { type: "STRING" } },
+                            required: ["level", "source"]
+                        }
+                    },
+                    threats: {
+                        type: "ARRAY",
+                        items: {
+                            type: "OBJECT",
+                            properties: { level: { type: "STRING" }, source: { type: "STRING" } },
+                            required: ["level", "source"]
+                        }
+                    }
+                },
+                required: ["strengths", "weaknesses", "opportunities", "threats"]
+            }
         },
-        required: ["strengths", "weaknesses", "opportunities", "threats"],
+        required: ["strengths", "weaknesses", "opportunities", "threats", "confidence"],
     },
 };
 
@@ -676,3 +789,341 @@ exports.generateRoleplayEvaluation = async (persona, companyName, transcript, sw
 
 exports.isAiEnabled = () => Boolean(ai);
 exports.getModelName = () => MODEL;
+
+/**
+ * Dynamic news sources generator
+ */
+exports.generateNewsSources = async (companyName) => {
+    if (!ai) {
+        const capName = companyName.charAt(0).toUpperCase() + companyName.slice(1);
+        return [
+            { name: `${capName} Official Website`, type: "web" },
+            { name: `${capName} Q4 Financial Report`, type: "enterprise" },
+            { name: `Industry Analysis and market share indices for ${capName}`, type: "web" },
+            { name: `Internal Sales Intelligence - ${capName}`, type: "enterprise" }
+        ];
+    }
+    try {
+        const prompt = `Generate a list of 4 realistic and highly relevant sources (articles, press releases, or official filings) for the company "${companyName}" that a sales rep would use for research. Specify whether each is 'web' or 'enterprise'.`;
+        const schema = {
+            type: "ARRAY",
+            items: {
+                type: "OBJECT",
+                properties: {
+                    name: { type: "STRING", description: "Plausible news or filing source name, e.g. 'Company Q4 Earnings' or 'TechCrunch Company profile'" },
+                    type: { type: "STRING", enum: ["web", "enterprise"] }
+                },
+                required: ["name", "type"]
+            }
+        };
+        const response = await ai.models.generateContent({
+            model: MODEL,
+            contents: prompt,
+            config: {
+                systemInstruction: "You are an expert sales intelligence tool retrieving relevant research source titles.",
+                responseMimeType: "application/json",
+                responseSchema: schema,
+            },
+        });
+        const text = extractText(response);
+        return parseJsonResponse(text);
+    } catch (err) {
+        console.error(`❌ Gemini API call failed for news sources (${companyName}):`, err.message || err);
+        const capName = companyName.charAt(0).toUpperCase() + companyName.slice(1);
+        return [
+            { name: `${capName} Official Website`, type: "web" },
+            { name: `${capName} Q4 Financial Report`, type: "enterprise" },
+            { name: `Industry Analysis and market share indices for ${capName}`, type: "web" },
+            { name: `Internal Sales Intelligence - ${capName}`, type: "enterprise" }
+        ];
+    }
+};
+
+/**
+ * Dynamic predictive signals (trigger events) generator
+ */
+exports.generateSignals = async (companyName) => {
+    if (!ai) {
+        const capName = companyName.charAt(0).toUpperCase() + companyName.slice(1);
+        return [
+            {
+                source: "SEC Form 8-K",
+                type: "executive_turnover",
+                title: `${capName} CFO Departure`,
+                description: `${capName}'s Chief Financial Officer departed recently. The board initiated a transition program, potentially altering capital deployment budgets.`
+            },
+            {
+                source: "Technographic Change Feed",
+                type: "tech_change",
+                title: `${capName} Cloud Data Shift`,
+                description: `${capName} is migrating core analytics data warehouses to a scalable multi-cloud framework, indicating budget shifting toward cloud infrastructure services.`
+            },
+            {
+                source: "Crunchbase Wire",
+                type: "funding",
+                title: `${capName} US$150M Series D Funding`,
+                description: `Secured US$150M in funding to accelerate AI agent research, highlighting new opportunities to pitch automation software.`
+            }
+        ];
+    }
+    try {
+        const prompt = `Generate exactly 3 realistic, modern predictive signals (trigger events) for the company "${companyName}" that present sales opportunities. Categorize each event.`;
+        const schema = {
+            type: "ARRAY",
+            items: {
+                type: "OBJECT",
+                properties: {
+                    source: { type: "STRING", description: "Plausible source, e.g. 'SEC Form 8-K', 'Crunchbase Wire', 'Bloomberg News'" },
+                    type: { type: "STRING", enum: ["executive_turnover", "tech_change", "funding", "sec_filing"] },
+                    title: { type: "STRING", description: "Short catchy title, e.g. 'CFO Transition'" },
+                    description: { type: "STRING", description: "Detailed explanation of what occurred and why it represents a sales trigger." }
+                },
+                required: ["source", "type", "title", "description"]
+            }
+        };
+        const response = await ai.models.generateContent({
+            model: MODEL,
+            contents: prompt,
+            config: {
+                systemInstruction: "You are a real-time sales alert crawler identifying triggers and technographic shifts.",
+                responseMimeType: "application/json",
+                responseSchema: schema,
+            },
+        });
+        const text = extractText(response);
+        return parseJsonResponse(text);
+    } catch (err) {
+        console.error(`❌ Gemini API call failed for signals (${companyName}):`, err.message || err);
+        const capName = companyName.charAt(0).toUpperCase() + companyName.slice(1);
+        return [
+            {
+                source: "SEC Form 8-K",
+                type: "executive_turnover",
+                title: `${capName} CFO Departure`,
+                description: `${capName}'s Chief Financial Officer departed recently. The board initiated a transition program, potentially altering capital deployment budgets.`
+            },
+            {
+                source: "Technographic Change Feed",
+                type: "tech_change",
+                title: `${capName} Cloud Data Shift`,
+                description: `${capName} is migrating core analytics data warehouses to a scalable multi-cloud framework, indicating budget shifting toward cloud infrastructure services.`
+            },
+            {
+                source: "Crunchbase Wire",
+                type: "funding",
+                title: `${capName} US$150M Series D Funding`,
+                description: `Secured US$150M in funding to accelerate AI agent research, highlighting new opportunities to pitch automation software.`
+            }
+        ];
+    }
+};
+
+/**
+ * Dynamic buying committee org chart structure generator
+ */
+exports.generateBuyingCommittee = async (companyName) => {
+    if (!ai) {
+        return [
+            {
+                name: "Sarah Jenkins",
+                role: "Chief Financial Officer",
+                category: "economic_buyer",
+                influence_level: "High",
+                sentiment: "Neutral",
+                crm_contact_id: "con_82736",
+                warm_path: "Maya Manager -> Former Colleague at Oracle",
+                reports_to: null
+            },
+            {
+                name: "John Doe",
+                role: "VP of Engineering",
+                category: "champion",
+                influence_level: "High",
+                sentiment: "Positive",
+                crm_contact_id: "con_12739",
+                warm_path: "Ray Rep -> Former Colleague at Snowflake",
+                reports_to: "Sarah Jenkins"
+            },
+            {
+                name: "David Blocker",
+                role: "Security Director",
+                category: "blocker",
+                influence_level: "Medium",
+                sentiment: "Negative",
+                crm_contact_id: "con_28374",
+                warm_path: "Maya Manager -> Shared security network connection",
+                reports_to: "Sarah Jenkins"
+            },
+            {
+                name: "Emily Smith",
+                role: "Lead Platform Architect",
+                category: "end_user",
+                influence_level: "Low",
+                sentiment: "Positive",
+                crm_contact_id: "con_39281",
+                warm_path: "Ray Rep -> LinkedIn warm intro",
+                reports_to: "John Doe"
+            }
+        ];
+    }
+    try {
+        const prompt = `Generate exactly 4 realistic enterprise buying committee members (roles, names, influence, sentiment, warm path) for "${companyName}". 
+Define their reporting relationship org-chart using the 'reports_to' field containing the exact Name of their manager from this list (or null for the top-level executive).
+Ensure you have at least one root executive (e.g. CEO/CFO) reporting to null, and other members reporting to their respective managers in this list.`;
+        
+        const schema = {
+            type: "ARRAY",
+            items: {
+                type: "OBJECT",
+                properties: {
+                    name: { type: "STRING", description: "First and last name of the buyer contact" },
+                    role: { type: "STRING", description: "Corporate title, e.g. Chief Financial Officer, VP of Infrastructure" },
+                    category: { type: "STRING", enum: ["champion", "economic_buyer", "blocker", "end_user"] },
+                    influence_level: { type: "STRING", enum: ["High", "Medium", "Low"] },
+                    sentiment: { type: "STRING", enum: ["Positive", "Neutral", "Negative"] },
+                    crm_contact_id: { type: "STRING", description: "A simulated Salesforce contact ID, e.g., 'con_73847'" },
+                    warm_path: { type: "STRING", description: "Warm path mapping, e.g., 'Ray Rep -> College Friend' or 'Maya Manager -> Shared network connection'" },
+                    reports_to: { type: "STRING", description: "The Name of the person this member reports to (must match another name in this generated list, or null for root)" }
+                },
+                required: ["name", "role", "category", "influence_level", "sentiment", "crm_contact_id", "warm_path", "reports_to"]
+            }
+        };
+        
+        const response = await ai.models.generateContent({
+            model: MODEL,
+            contents: prompt,
+            config: {
+                systemInstruction: "You are a sales org relationship mapper generating a realistic target buying committee hierarchy.",
+                responseMimeType: "application/json",
+                responseSchema: schema,
+            },
+        });
+        const text = extractText(response);
+        return parseJsonResponse(text);
+    } catch (err) {
+        console.error(`❌ Gemini API call failed for buying committee (${companyName}):`, err.message || err);
+        return [
+            {
+                name: "Sarah Jenkins",
+                role: "Chief Financial Officer",
+                category: "economic_buyer",
+                influence_level: "High",
+                sentiment: "Neutral",
+                crm_contact_id: "con_82736",
+                warm_path: "Maya Manager -> Former Colleague at Oracle",
+                reports_to: null
+            },
+            {
+                name: "John Doe",
+                role: "VP of Engineering",
+                category: "champion",
+                influence_level: "High",
+                sentiment: "Positive",
+                crm_contact_id: "con_12739",
+                warm_path: "Ray Rep -> Former Colleague at Snowflake",
+                reports_to: "Sarah Jenkins"
+            },
+            {
+                name: "David Blocker",
+                role: "Security Director",
+                category: "blocker",
+                influence_level: "Medium",
+                sentiment: "Negative",
+                crm_contact_id: "con_28374",
+                warm_path: "Maya Manager -> Shared security network connection",
+                reports_to: "Sarah Jenkins"
+            },
+            {
+                name: "Emily Smith",
+                role: "Lead Platform Architect",
+                category: "end_user",
+                influence_level: "Low",
+                sentiment: "Positive",
+                crm_contact_id: "con_39281",
+                warm_path: "Ray Rep -> LinkedIn warm intro",
+                reports_to: "John Doe"
+            }
+        ];
+    }
+};
+
+/**
+ * Dynamic clarification question generator
+ */
+exports.generateClarificationQuestion = async (companyName, overviewData) => {
+    if (!ai) {
+        return {
+            question: `We found conflicting annual revenue reports for ${companyName} for FY2024. Please select the correct source.`,
+            entity: "overview.revenue",
+            options: [
+                {
+                    label: "Option A (Recommended)",
+                    value: "US$4.5B (Calculated from core product lines)",
+                    source: "SEC Form 10-K Filing"
+                },
+                {
+                    label: "Option B",
+                    value: "US$5.2B (Includes one-time cloud partner credits)",
+                    source: "Press Release Announcement"
+                }
+            ]
+        };
+    }
+    try {
+        const prompt = `Based on the company "${companyName}" and its overview data: ${JSON.stringify(overviewData)}, 
+discover or synthesize a realistic conflict in research reports (such as conflicting headcounts, revenue, headquarters cities, or founding years).
+Generate a clarification question to present to a sales representative, and exactly two options to choose from (one recommended Option A, and one alternative Option B).
+The 'entity' field MUST be in the format 'section.field', e.g. 'overview.employees', 'overview.revenue', 'overview.headquarters', or 'overview.founded'.`;
+        
+        const schema = {
+            type: "OBJECT",
+            properties: {
+                question: { type: "STRING", description: "The question to show the user, e.g., 'We found conflicting headquarters reports for Stripe. Please verify...'" },
+                entity: { type: "STRING", description: "The dot-separated section and field target, e.g. 'overview.headquarters'" },
+                options: {
+                    type: "ARRAY",
+                    items: {
+                        type: "OBJECT",
+                        properties: {
+                            label: { type: "STRING", description: "The label, e.g. 'Option A (Recommended)' or 'Option B'" },
+                            value: { type: "STRING", description: "The actual raw value that will replace the field's value in the database, e.g., 'South San Francisco, CA' or 'San Francisco, CA'" },
+                            source: { type: "STRING", description: "The citation source, e.g. 'State Business Registration 2024' or 'Company Blog Post'" }
+                        },
+                        required: ["label", "value", "source"]
+                    }
+                }
+            },
+            required: ["question", "entity", "options"]
+        };
+        
+        const response = await ai.models.generateContent({
+            model: MODEL,
+            contents: prompt,
+            config: {
+                systemInstruction: "You are a sales intelligence data resolver identifying contradictions in company research profiles.",
+                responseMimeType: "application/json",
+                responseSchema: schema,
+            },
+        });
+        const text = extractText(response);
+        return parseJsonResponse(text);
+    } catch (err) {
+        console.error(`❌ Gemini API call failed for clarification question (${companyName}):`, err.message || err);
+        return {
+            question: `We found conflicting annual revenue reports for ${companyName} for FY2024. Please select the correct source.`,
+            entity: "overview.revenue",
+            options: [
+                {
+                    label: "Option A (Recommended)",
+                    value: "US$4.5B (Calculated from core product lines)",
+                    source: "SEC Form 10-K Filing"
+                },
+                {
+                    label: "Option B",
+                    value: "US$5.2B (Includes one-time cloud partner credits)",
+                    source: "Press Release Announcement"
+                }
+            ]
+        };
+    }
+};

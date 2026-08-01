@@ -14,6 +14,18 @@ const messagesEl = document.getElementById("messages");
 const inputEl = document.getElementById("userInput");
 const railBody = document.getElementById("railBody");
 
+const express = require("express");
+const router = express.Router();
+
+const auth = require("../middleware/auth");
+const chatController = require("../controllers/chatController");
+
+router.post("/", auth, chatController.chat);
+
+router.post("/resolve", auth, chatController.resolveClarification);
+
+module.exports = router;
+
 // ---------- Nav ----------
 function initNav() {
     const name = (user && user.full_name) || "";

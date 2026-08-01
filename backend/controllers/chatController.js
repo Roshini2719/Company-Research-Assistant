@@ -14,15 +14,14 @@ function extractCompanyName(msg) {
 }
 
 exports.chat = async (req, res) => {
+
+    console.log("========== CHAT ==========");
+    console.log(req.body);
+
     const { message, plan_id, c_suite_persona } = req.body;
 
-    if (!message) {
-        return res
-            .status(400)
-            .json({ success: false, error: "Message is required." });
-    }
-
     try {
+        console.log("Inside chat controller");
         let planId = plan_id ? Number(plan_id) : null;
         let reply = "";
         let clarification = null;
@@ -220,9 +219,13 @@ exports.resolve = async (req, res) => {
             [choice.value, clarification_id]
         );
 
+        const entityParts = (clar.entity || "overview.revenue").split(".");
+        const sectionKey = entityParts[0] || "overview";
+        const fieldKey = entityParts[1] || "revenue";
+
         const sectionRes = await query(
-            "SELECT * FROM plan_sections WHERE plan_id = $1 AND section_key = 'overview'",
-            [clar.plan_id]
+            "SELECT * FROM plan_sections WHERE plan_id = $1 AND section_key = $2",
+            [clar.plan_id, sectionKey]
         );
 
         let section = null;
@@ -230,7 +233,7 @@ exports.resolve = async (req, res) => {
             section = sectionRes.rows[0];
             const content = section.content;
 
-            content.revenue = choice.value;
+            content[fieldKey] = choice.value;
 
             const sources = section.sources || [];
             if (!sources.some((s) => s.name === choice.source)) {
