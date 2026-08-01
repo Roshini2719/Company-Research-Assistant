@@ -1103,7 +1103,7 @@ function renderPbiTabContent(tab, overviewSec, swotSec, competitorSec) {
                         <div style="background:rgba(255,255,255,0.015); border:1px solid var(--border); padding:14px; border-radius:10px;">
                             <span class="muted" style="font-size:12px; display:block;">TAM Growth Drivers</span>
                             <ul style="margin-top:6px; font-size:12.5px; color:#d1d5db; padding-left:14px;">
-                                ${(sc.trends || []).slice(0, 2).map(t => `<li>${esc(t)}</li>`).join("")}
+                                ${(ma.trends || []).slice(0, 2).map(t => `<li>${esc(t)}</li>`).join("")}
                             </ul>
                         </div>
                     </div>
