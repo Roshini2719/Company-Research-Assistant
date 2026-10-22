@@ -32,6 +32,7 @@
                 <span id="userName">...</span>
                 <span class="role-badge" id="roleBadge"></span>
             </div>
+<<<<<<< HEAD
             <button class="icon-btn" onclick="logout()" title="Sign out"><i class="fa-solid fa-right-from-bracket"></i></button>
         </div>
     </nav>
@@ -53,6 +54,157 @@
                 <input type="text" id="editInput" placeholder='e.g. Update market analysis: focus on European expansion'
                     style="flex:1; background:var(--bg-2); border:1px solid var(--border); border-radius:12px; padding:12px 16px; color:var(--text); font-family:inherit; font-size:14px; outline:none;">
                 <button class="btn" onclick="sendEdit()"><i class="fa-solid fa-paper-plane"></i> Apply via chat</button>
+=======
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item"><i class="fa-solid fa-house"></i> Dashboard</a>
+                <a href="chat.html" class="nav-item"><i class="fa-solid fa-comments"></i> Chat</a>
+                <a href="company.html" class="nav-item active"><i class="fa-solid fa-building"></i> Research</a>
+               
+            </nav>
+            <div class="sidebar-bottom">
+                <a href="#" class="nav-item" id="logoutBtn"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+            </div>
+        </aside>
+
+        <!-- MAIN -->
+
+        <main class="main">
+
+            <!-- HEADER -->
+
+            <header class="header">
+                <div class="header-left">
+                    <button class="menu-toggle" id="menuToggle"><i class="fa-solid fa-bars"></i></button>
+                    <a href="dashboard.html" class="back-btn"><i class="fa-solid fa-arrow-left"></i></a>
+                    <h1>Company Research</h1>
+                </div>
+                <div class="header-right">
+                    <button class="btn btn-outline" id="refreshBtn"><i class="fa-solid fa-rotate"></i> Refresh</button>
+                    <button class="btn btn-outline" id="deleteBtn"><i class="fa-solid fa-trash"></i> Delete</button>
+                    <button class="btn btn-primary" id="exportBtn"><i class="fa-solid fa-download"></i> Export</button>
+                    <div class="user-profile">
+                        <img src="../assets/profile.png" alt="User">
+                    </div>
+                </div>
+            </header>
+
+            <!-- CONTENT -->
+
+            <div class="company-content">
+
+                <!-- COMPANY INFO -->
+
+                <div class="card company-header-card">
+                    <div class="company-left">
+                        <div class="company-logo" id="companyLogo">
+                            <i class="fa-solid fa-building"></i>
+                        </div>
+                        <div>
+                            <h2 id="companyName">Loading...</h2>
+                            <p id="companyIndustry"></p>
+                            <div class="company-meta" id="companyMeta"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TABS -->
+
+                <nav class="tabs">
+                    <button class="tab active" data-tab="overview"><i class="fa-solid fa-circle-info"></i> Overview</button>
+                    <button class="tab" data-tab="shareholders"><i class="fa-solid fa-hand-holding-dollar"></i> Shareholders</button>
+                    <button class="tab" data-tab="competitors"><i class="fa-solid fa-users"></i> Competitors</button>
+                    <button class="tab" data-tab="swot"><i class="fa-solid fa-chart-pie"></i> Strength & Weakness</button>
+                    <button class="tab" data-tab="objectives"><i class="fa-solid fa-bullseye"></i> Strategic Objectives</button>
+                    <button class="tab" data-tab="stakeholders"><i class="fa-solid fa-user-tie"></i> Key Stakeholders</button>
+                    <button class="tab" data-tab="revenue"><i class="fa-solid fa-dollar-sign"></i> Revenue Targets</button>
+                </nav>
+
+                <!-- CONTENT -->
+
+                <div class="content-layout">
+
+                    <!-- TAB CONTENT -->
+
+                    <div class="tab-area">
+
+                        <!-- OVERVIEW -->
+                        <div class="tab-content active" id="overview">
+                            <div class="card">
+                                <h3 class="card-title"><i class="fa-solid fa-circle-info"></i> Company Overview</h3>
+                                <p class="text-body" id="overviewText"></p>
+                            </div>
+                            <div class="info-grid" id="overviewStats"></div>
+                        </div>
+
+                        <!-- SHAREHOLDERS -->
+                        <div class="tab-content" id="shareholders">
+                            <div class="card">
+                                <h3 class="card-title"><i class="fa-solid fa-hand-holding-dollar"></i> Major Shareholders</h3>
+                                <table class="table">
+                                    <thead>
+                                        <tr><th>Shareholder</th><th>Stake</th><th>Type</th></tr>
+                                    </thead>
+                                    <tbody id="shareholdersBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- COMPETITORS -->
+                        <div class="tab-content" id="competitors">
+                            <div class="card">
+                                <h3 class="card-title"><i class="fa-solid fa-users"></i> Competitor Landscape</h3>
+                                <table class="table">
+                                    <thead>
+                                        <tr><th>Competitor</th><th>Market Share</th><th>Strength</th><th>Threat</th></tr>
+                                    </thead>
+                                    <tbody id="competitorsBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- SWOT (Strength & Weakness) -->
+                        <div class="tab-content" id="swot">
+                            <div class="swot-grid">
+                                <div class="card swot-box strength">
+                                    <h3><i class="fa-solid fa-check"></i> Strengths</h3>
+                                    <ul class="list" id="strengthsList"></ul>
+                                </div>
+                                <div class="card swot-box weakness">
+                                    <h3><i class="fa-solid fa-xmark"></i> Weaknesses</h3>
+                                    <ul class="list" id="weaknessesList"></ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- STRATEGIC OBJECTIVES -->
+                        <div class="tab-content" id="objectives">
+                            <div class="card">
+                                <h3 class="card-title"><i class="fa-solid fa-bullseye"></i> Strategic Objectives</h3>
+                                <ul class="list" id="objectivesList"></ul>
+                            </div>
+                        </div>
+
+                        <!-- KEY STAKEHOLDERS -->
+                        <div class="tab-content" id="stakeholders">
+                            <div class="card">
+                                <h3 class="card-title"><i class="fa-solid fa-user-tie"></i> Key Stakeholders</h3>
+                                <div class="stakeholders" id="stakeholdersGrid"></div>
+                            </div>
+                        </div>
+
+                        <!-- REVENUE TARGETS -->
+                        <div class="tab-content" id="revenue">
+                            <div class="card">
+                                <h3 class="card-title"><i class="fa-solid fa-dollar-sign"></i> Revenue Targets</h3>
+                                <div class="revenue" id="revenueGrid"></div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+>>>>>>> f791159 (Update Company Research Assistant frontend)
             </div>
             <p class="muted" style="font-size:12px; margin-top:8px;">
                 Try: "Update market analysis: …", "Change the swot to: …", or "Update competitor landscape: …"

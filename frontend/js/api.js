@@ -1,12 +1,25 @@
+<<<<<<< HEAD
 const API = "/api";
+=======
+// ============================================================
+// InsightIQ shared API layer + auth helpers
+// ============================================================
+
+const API = (window.__API_BASE__ || "http://localhost:3000/api").replace(/\/$/, "");
+>>>>>>> f791159 (Update Company Research Assistant frontend)
 
 async function api(path, options = {}) {
     const token = localStorage.getItem("token");
+<<<<<<< HEAD
 
     console.log("➡️ Request:", API + path);
     console.log("Body:", options.body);
 
     const response = await fetch(API + path, {
+=======
+    const url = `${API}${path.startsWith("/") ? path : `/${path}`}`;
+    return fetch(url, {
+>>>>>>> f791159 (Update Company Research Assistant frontend)
         ...options,
         headers: {
             "Content-Type": "application/json",

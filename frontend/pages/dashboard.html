@@ -91,6 +91,7 @@
                 </div>
             </div>
 
+<<<<<<< HEAD
             <!-- Center Panel: Live Synthesis (Strategy / Buying Committee) -->
             <div>
                 <div class="card">
@@ -104,6 +105,20 @@
                             <button class="pbi-tab" id="btnTabCommittee" style="padding: 6px 12px; font-size:12.5px;" onclick="switchSynthTab('committee')">Buying Committee</button>
                         </div>
                     </div>
+=======
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item active">
+                    <i class="fa-solid fa-house"></i> Dashboard
+                </a>
+                <a href="chat.html" class="nav-item">
+                    <i class="fa-solid fa-comments"></i> Chat
+                </a>
+                <a href="company.html" class="nav-item">
+                    <i class="fa-solid fa-building"></i> Research
+                </a>
+               
+            </nav>
+>>>>>>> f791159 (Update Company Research Assistant frontend)
 
                     <div class="synth-grid" id="synthGrid">
                         <div class="empty" style="grid-column:1/-1;">Select a plan to view its synthesized sections.</div>
@@ -125,6 +140,133 @@
                         <div class="empty">Select a plan to load alerts.</div>
                     </div>
                 </div>
+<<<<<<< HEAD
+=======
+            </header>
+
+
+            <!-- CONTENT -->
+
+            <div class="dashboard-content">
+
+                <!-- WELCOME -->
+
+                <div class="welcome-banner">
+                    <div>
+                        <h2 id="welcomeTitle">Welcome back! 👋</h2>
+                        <p id="welcomeSub">Here's your account research overview.</p>
+                    </div>
+                    <button class="btn btn-primary" onclick="window.location.href='chat.html'">
+                        <i class="fa-solid fa-plus"></i> New Research
+                    </button>
+                </div>
+
+
+                <!-- COMPANY SEARCH -->
+
+                <div class="company-search-section">
+                    <h3>Search Companies</h3>
+                    <p>Type a company name to research — get instant market analysis, SWOT, and account plans.</p>
+
+                    <div class="company-search-box">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="companySearch" placeholder="Search for a company (e.g. Microsoft, Apple, Google)..." autocomplete="off">
+                        <button id="companySearchBtn" class="btn btn-primary">
+                            <i class="fa-solid fa-search"></i> Search
+                        </button>
+                    </div>
+
+                    <!-- QUICK SUGGESTIONS -->
+
+                    <div class="quick-companies">
+                        <span class="quick-label">Trending:</span>
+                        <button class="quick-company" data-company="Microsoft">Microsoft</button>
+                        <button class="quick-company" data-company="Apple">Apple</button>
+                        <button class="quick-company" data-company="Google">Google</button>
+                        <button class="quick-company" data-company="Amazon">Amazon</button>
+                        <button class="quick-company" data-company="Tesla">Tesla</button>
+                        <button class="quick-company" data-company="Netflix">Netflix</button>
+                    </div>
+
+                    <!-- SEARCH RESULTS -->
+
+                    <div class="search-results" id="searchResults"></div>
+                </div>
+
+
+                <!-- STATS -->
+
+                <div class="stats-grid">
+                    <div class="card stat-card">
+                        <div class="stat-icon blue"><i class="fa-solid fa-building"></i></div>
+                        <div>
+                            <h3>24</h3>
+                            <p>Total Research</p>
+                        </div>
+                    </div>
+                    <div class="card stat-card">
+                        <div class="stat-icon green"><i class="fa-solid fa-file-lines"></i></div>
+                        <div>
+                            <h3>18</h3>
+                            <p>Account Plans</p>
+                        </div>
+                    </div>
+                    <div class="card stat-card">
+                        <div class="stat-icon orange"><i class="fa-solid fa-chart-pie"></i></div>
+                        <div>
+                            <h3>12</h3>
+                            <p>SWOT Analysis</p>
+                        </div>
+                    </div>
+                    <div class="card stat-card">
+                        <div class="stat-icon purple"><i class="fa-solid fa-users"></i></div>
+                        <div>
+                            <h3>9</h3>
+                            <p>Competitors</p>
+                        </div>
+                    </div>
+                </div>
+
+
+                <!-- WHAT THE WEBSITE CAN DO -->
+
+                <div class="section-title">
+                    <h2>What InsightIQ Can Do For You</h2>
+                    <p>AI-powered tools to streamline your company research and account planning</p>
+                </div>
+
+                <div class="features-grid">
+                    <div class="card card-hover feature-card">
+                        <div class="feature-icon blue"><i class="fa-solid fa-magnifying-glass-chart"></i></div>
+                        <h3>Company Research</h3>
+                        <p>Search any company and get instant access to overview, shareholders, competitors, and more.</p>
+                    </div>
+                    <div class="card card-hover feature-card">
+                        <div class="feature-icon purple"><i class="fa-solid fa-comments"></i></div>
+                        <h3>Natural Language Chat</h3>
+                        <p>Ask questions in plain English and get AI-powered answers about companies and markets.</p>
+                    </div>
+                    <div class="card card-hover feature-card">
+                        <div class="feature-icon orange"><i class="fa-solid fa-chart-pie"></i></div>
+                        <h3>SWOT Analysis</h3>
+                        <p>Get instant Strengths, Weaknesses, Opportunities, and Threats analysis for any company.</p>
+                    </div>
+                    <div class="card card-hover feature-card">
+                        <div class="feature-icon green"><i class="fa-solid fa-file-lines"></i></div>
+                        <h3>Account Plan Generator</h3>
+                        <p>Generate strategic objectives, stakeholders, and revenue targets in seconds.</p>
+                    </div>
+                    <div class="card card-hover feature-card">
+                        <div class="feature-icon blue"><i class="fa-solid fa-file-export"></i></div>
+                        <h3>Export & Share</h3>
+                        <p>Export research reports as text files and share with your team instantly.</p>
+                    </div>
+                  
+                </div>
+
+
+
+>>>>>>> f791159 (Update Company Research Assistant frontend)
             </div>
         </div>
 

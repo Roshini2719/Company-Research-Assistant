@@ -5,6 +5,7 @@ const loginButton = document.querySelector(".login-btn");
 const togglePassword = document.getElementById("togglePassword");
 const formError = document.getElementById("formError");
 
+<<<<<<< HEAD
 togglePassword.addEventListener("click", () => {
     if (passwordInput.type === "password") {
         passwordInput.type = "text";
@@ -18,6 +19,115 @@ togglePassword.addEventListener("click", () => {
 window.onload = function () {
     if (localStorage.getItem("token")) {
         window.location.href = "dashboard.html";
+=======
+const form = document.getElementById("loginForm");
+const email = document.getElementById("email");
+const pass = document.getElementById("password");
+const workspace = document.getElementById("workspace");
+const toggle = document.getElementById("togglePass");
+const btn = document.getElementById("loginBtn");
+
+if (toggle) {
+    toggle.addEventListener("click", function () {
+        if (pass.type === "password") {
+            pass.type = "text";
+            toggle.classList.replace("fa-eye", "fa-eye-slash");
+        } else {
+            pass.type = "password";
+            toggle.classList.replace("fa-eye-slash", "fa-eye");
+        }
+    });
+}
+
+form.addEventListener("submit", async function (e) {
+    e.preventDefault();
+
+    const emailVal = email.value.trim();
+    const passVal = pass.value.trim();
+    const wsVal = workspace ? workspace.value : "";
+
+    if (emailVal === "") {
+        alert("Please enter your email");
+        return;
+    }
+
+    if (passVal === "") {
+        alert("Please enter your password");
+        return;
+    }
+
+    if (passVal.length < 6) {
+        alert("Password must be at least 6 characters");
+        return;
+    }
+
+    const checkbox = document.querySelector(".login-check input");
+    if (checkbox && checkbox.checked) {
+        localStorage.setItem("rememberEmail", emailVal);
+    } else {
+        localStorage.removeItem("rememberEmail");
+    }
+
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Signing in...';
+    btn.disabled = true;
+
+    try {
+        const data = await api("/auth/login", {
+            method: "POST",
+            body: { email: emailVal, password: passVal },
+        });
+
+        setSession(data.token, data.user);
+        localStorage.setItem("isLoggedIn", "true");
+        localStorage.setItem("userEmail", emailVal);
+        localStorage.setItem("workspace", wsVal);
+        window.location.href = "dashboard.html";
+    } catch (err) {
+        btn.innerHTML = "Sign In";
+        btn.disabled = false;
+        alert(err.message || "Login failed");
+    }
+});
+
+// Google login button
+document.querySelector(".google-btn").addEventListener("click", function () {
+    // Google Identity Services integration
+    // To use real Google OAuth, add your Client ID below and load Google GIS script in login.html
+    const GOOGLE_CLIENT_ID = ""; // Add your Google OAuth Client ID here
+
+    if (GOOGLE_CLIENT_ID && window.google) {
+        // Real Google OAuth flow
+        google.accounts.oauth2.initTokenClient({
+            client_id: GOOGLE_CLIENT_ID,
+            scope: "email profile",
+            callback: function (response) {
+                if (response.access_token) {
+                    // Fetch user info
+                    fetch("https://www.googleapis.com/oauth2/v2/userinfo", {
+                        headers: { Authorization: "Bearer " + response.access_token }
+                    })
+                    .then(function (r) { return r.json(); })
+                    .then(function (user) {
+                        completeGoogleLogin(user.email, user.name);
+                    });
+                }
+            }
+        }).requestAccessToken();
+    } else {
+        // Demo Google login (simulated)
+        const btn = document.querySelector(".google-btn");
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Connecting to Google...';
+        btn.disabled = true;
+
+        setTimeout(function () {
+            // Simulate Google user
+            const googleUser = {
+                email: "demo.user@gmail.com",
+                name: "Demo User"
+            };
+            completeGoogleLogin(googleUser.email, googleUser.name);
+        }, 1500);
+>>>>>>> f791159 (Update Company Research Assistant frontend)
     }
 };
 
